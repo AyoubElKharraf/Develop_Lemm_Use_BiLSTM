@@ -1,6 +1,6 @@
 # PROGRESS.md — Suivi d'Avancement & Passation (Agent / Binôme)
 
-> **À lire en premier par toi, ton collègue et tout agent IA (Antigravity) :**  
+> **À lire en premier par Ayoub, Samir et tout agent IA (Antigravity) :**  
 > Ce fichier est la source de vérité sur l'état exact du projet `Lemm_BiLSTM`. Mettez à jour les cases `[ ]` -> `[x]` et la section **Passation Active** à la fin de chaque séance.
 
 ---
@@ -13,7 +13,7 @@
 
 ---
 
-## 2. Checklist Lot 1 — Toi (Données, Morphologie & Inférence)
+## 2. Checklist Lot 1 — Ayoub (Données, Morphologie & Inférence)
 
 ### Étape 1.1 : Configuration & Normalisation (`src/core/`)
 - [ ] `src/core/__init__.py`
@@ -37,7 +37,7 @@
 
 ---
 
-## 3. Checklist Lot 2 — Ton Collègue (Modèles, Dataset PyTorch, Entraînement & Évaluation)
+## 3. Checklist Lot 2 — Samir (Modèles, Dataset PyTorch, Entraînement & Évaluation)
 
 ### Étape 2.1 : Architectures Neuronales (`src/models/`)
 - [ ] `src/models/__init__.py` — Exporte `BiLSTMBaseline` et `BiLSTMFiltered`.
@@ -82,8 +82,8 @@
 - **Dernière mise à jour :** 2026-12-07
 - **État actuel :** Le squelette complet `Lemm_BiLSTM/` est en place avec `config.yaml`, `requirements.txt`, un `README.md` principal (avec diagrammes Mermaid et répartition en binôme) et un `README.md` guide dans chaque sous-dossier. Aucun code `.py` n'est encore écrit volontairement pour avancer étape par étape.
 - **Prochaine action exacte :**
-  - **Pour Toi (Lot 1) :** commencer par l'Étape 1.1 (`src/core/config.py` puis `src/core/arabic_utils.py`).
-  - **Pour Ton Collègue (Lot 2) :** commencer par l'Étape 2.1 (`src/models/bilstm_baseline.py` puis `src/models/bilstm_filtered.py`).
+  - **Pour Ayoub (Lot 1) :** commencer par l'Étape 1.1 (`src/core/config.py` puis `src/core/arabic_utils.py`).
+  - **Pour Samir (Lot 2) :** commencer par l'Étape 2.1 (`src/models/bilstm_baseline.py` puis `src/models/bilstm_filtered.py`).
 - **Règles impératives pour l'agent qui reprend le travail :**
   1. Lire le `README.md` du sous-dossier concerné avant de coder un fichier.
   2. Respecter les contrats de `config.yaml` (`embed_dim=128`, `hidden_dim=128`, `PAD=0`, `UNK=1`).

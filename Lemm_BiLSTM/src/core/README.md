@@ -1,6 +1,6 @@
 # `src/core/` — Configuration & Utilitaires Linguistiques
 
-*(Responsable : Toi — Lot 1)*
+*(Responsable : Ayoub — Lot 1)*
 
 Ce sous-dossier centralise la configuration globale du projet et les fonctions de normalisation du texte arabe.
 

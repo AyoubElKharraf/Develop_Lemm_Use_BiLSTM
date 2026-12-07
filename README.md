@@ -2,6 +2,8 @@
 
 Dépôt du projet de **Master M2I** (Faculté des Sciences d'Oujda — UMP, module *Application de l'apprentissage profond au NLP*, Pr. Azzeddine Mazroui), basé sur l'approche de **Belayachi & Mazroui (2026)**.
 
+**Réalisé par :** **Ayoub** (Lot 1 : Données, Morphologie & Inférence) & **Samir** (Lot 2 : Modèles BiLSTM, Dataset PyTorch, Entraînement & Évaluation).
+
 L'objectif est de comparer un **BiLSTM Baseline** (prédiction sur tout le vocabulaire des lemmes $V_l$) et un **BiLSTM Filtré** (masquage des logits hors lexique morphologique $L_{mor}$ à `-1e9` avant Softmax) sur l'arabe standard moderne non vocalisé.
 
 ---

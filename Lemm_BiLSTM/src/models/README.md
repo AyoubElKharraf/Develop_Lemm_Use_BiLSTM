@@ -1,6 +1,6 @@
 # `src/models/` — Architectures Neuronales (Baseline vs Filtré)
 
-*(Responsable : Ton Collègue — Lot 2)*
+*(Responsable : Samir — Lot 2)*
 
 Ce sous-dossier contient les deux modèles PyTorch à comparer scientifiquement.
 

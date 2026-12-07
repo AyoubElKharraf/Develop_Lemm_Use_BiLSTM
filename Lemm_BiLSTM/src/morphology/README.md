@@ -1,6 +1,6 @@
 # `src/morphology/` — Analyse Morphologique & Lexique $L_{mor}$
 
-*(Responsable : Toi — Lot 1)*
+*(Responsable : Ayoub — Lot 1)*
 
 Ce sous-dossier gère l'analyse morphologique hors contexte et la construction des vocabulaires et du dictionnaire de filtrage.
 
