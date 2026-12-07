@@ -1,0 +1,309 @@
+<NEMLAR><FILE name="GeneralNews" number="036">
+		<sentence id="06276">
+			<text>?مِصْرُ تَسْتَعِدُّ لِلِاحْتِفَالِ بِذِكْرَى اَلْفَتْحِ اَلْإِسْلَامِيِّ </text>
+			<annotation>
+				<ArabicLexical word="مِصْرُ" lemma="مِصْر" pos="مصرفة منتظمة" prefix="" root="مصر" pattern="فِعْل" suffix="" />
+				<ArabicLexical word="تَسْتَعِدُّ" lemma="اسْتَعَدَّ" pos="مصرفة منتظمة" prefix="ت" root="عدد" pattern="اِسْتَفَلَّ" suffix="" />
+				<ArabicLexical word="لِلِاحْتِفَالِ" lemma="احْتِفَال" pos="مصرفة منتظمة" prefix="لِل" root="حفل" pattern="اِفْتِعَال" suffix="" />
+				<ArabicLexical word="بِذِكْرَى" lemma="ذِكْرَى" pos="استثناء صرفي" prefix="بِ" root="ذكر" pattern="ذِكْرَى" suffix="" />
+				<ArabicLexical word="اَلْفَتْحِ" lemma="فَتْح" pos="مصرفة منتظمة" prefix="ال" root="فتح" pattern="فَعْل" suffix="" />
+				<ArabicLexical word="اَلْإِسْلَامِيِّ" lemma="إِسْلَامِيّ" pos="مصرفة منتظمة" prefix="ال" root="سلم" pattern="إِفْعَال" suffix="يّ" />
+			</annotation>
+		</sentence>
+		<sentence id="06277">
+			<text>اَلْقَاهِرَةُ-صَلَاحٌ اَلْعَرَبِيُّ </text>
+			<annotation>
+				<ArabicLexical word="اَلْقَاهِرَةُ" lemma="قَاهِرَة" pos="مصرفة منتظمة" prefix="ال" root="قهر" pattern="فَاعِل" suffix="ة" />
+				<ArabicLexical word="صَلَاحٌ" lemma="صَلَاح" pos="مصرفة منتظمة" prefix="" root="صلح" pattern="فَعَال" suffix="" />
+				<ArabicLexical word="اَلْعَرَبِيُّ" lemma="عَرَبِيّ" pos="مصرفة منتظمة" prefix="ال" root="عرب" pattern="فَعَل" suffix="يّ" />
+			</annotation>
+		</sentence>
+		<sentence id="06278">
+			<text>تَسْتَعِدُّ مُحَافَظَةُ شَمَالِ سَيْنَاءَ لِلِاحْتِفَالِ بِذِكْرَى اَلْفَتْحِ اَلْإِسْلَامِيِّ لِمِصْرَ عَنْ طَرِيقِ سَيْنَاءَ بِقِيَادَةِ عَمْرو بِنْ اَلْعَاصِ، وَذلِكَ بِإِقَامَةِ اِحْتِفَالِيَّةٍ عَالَمِيَّةٍ وَتَنْظِيمِ مُؤْتَمَرٍ إِسْلَامِيٍّ كَبِيرٍ، يُشَارِكُ فِيهِ أَئِمَّةُ اَلْفِكْرِ اَلْإِسْلَامِيِّ وَعُلَمَاءُ اَلْأَزْهَرِ اَلشَّرِيفِ وَوِزَارَةِ اَلْأَوْقَافِ. </text>
+			<annotation>
+				<ArabicLexical word="تَسْتَعِدُّ" lemma="اسْتَعَدَّ" pos="مصرفة منتظمة" prefix="ت" root="عدد" pattern="اِسْتَفَلَّ" suffix="" />
+				<ArabicLexical word="مُحَافَظَةُ" lemma="مُحَافَظَة" pos="مصرفة منتظمة" prefix="" root="حفظ" pattern="مُفَاعَل" suffix="ة" />
+				<ArabicLexical word="شَمَالِ" lemma="شَمَال" pos="مصرفة منتظمة" prefix="" root="شمل" pattern="فَعَال" suffix="" />
+				<ArabicLexical word="سَيْنَاءَ" lemma="سَيْنَاء" pos="معربة" prefix="" root="سَيْنَاء" pattern="سَيْنَاء" suffix="" />
+				<ArabicLexical word="لِلِاحْتِفَالِ" lemma="احْتِفَال" pos="مصرفة منتظمة" prefix="لِل" root="حفل" pattern="اِفْتِعَال" suffix="" />
+				<ArabicLexical word="بِذِكْرَى" lemma="ذِكْرَى" pos="استثناء صرفي" prefix="بِ" root="ذكر" pattern="ذِكْرَى" suffix="" />
+				<ArabicLexical word="اَلْفَتْحِ" lemma="فَتْح" pos="مصرفة منتظمة" prefix="ال" root="فتح" pattern="فَعْل" suffix="" />
+				<ArabicLexical word="اَلْإِسْلَامِيِّ" lemma="إِسْلَامِيّ" pos="مصرفة منتظمة" prefix="ال" root="سلم" pattern="إِفْعَال" suffix="يّ" />
+				<ArabicLexical word="لِمِصْرَ" lemma="مِصْر" pos="غير عربية" prefix="" root="" pattern="" suffix="" />
+				<ArabicLexical word="عَنْ" lemma="عَنْ" pos="جامدة" prefix="" root="عَنْ" pattern="عَنْ" suffix="" />
+				<ArabicLexical word="طَرِيقِ" lemma="طَرِيق" pos="مصرفة منتظمة" prefix="" root="طرق" pattern="فَعِيل" suffix="" />
+				<ArabicLexical word="سَيْنَاءَ" lemma="سَيْنَاء" pos="معربة" prefix="" root="سَيْنَاء" pattern="سَيْنَاء" suffix="" />
+				<ArabicLexical word="بِقِيَادَةِ" lemma="قِيَادَة" pos="مصرفة منتظمة" prefix="بِ" root="قود" pattern="فِعَال" suffix="ة" />
+				<ArabicLexical word="عَمْرُو" lemma="عَمْرُو" pos="غير عربية" prefix="" root="" pattern="" suffix="" />
+				<ArabicLexical word="بِنْ" lemma="اِبْن" pos="استثناء صرفي" prefix="" root="بنو" pattern="بِنْ" suffix="" />
+				<ArabicLexical word="اَلْعَاصِ" lemma="عَاص" pos="مصرفة منتظمة" prefix="ال" root="عوص" pattern="فَعل" suffix="" />
+				<ArabicLexical word="وَذلِكَ" lemma="ذَا" pos="جامدة" prefix="وَ" root="ذَا" pattern="ذلِ" suffix="كَ" />
+				<ArabicLexical word="بِإِقَامَةِ" lemma="إِقَامَة" pos="مصرفة منتظمة" prefix="بِ" root="قوم" pattern="إِفَعالَ" suffix="ة" />
+				<ArabicLexical word="اِحْتِفَالِيَّةٍ" lemma="احْتِفَالِيّ" pos="مصرفة منتظمة" prefix="" root="حفل" pattern="اِفْتِعَال" suffix="يَّة" />
+				<ArabicLexical word="عَالَمِيَّةٍ" lemma="عَالَمِيّ" pos="استثناء صرفي" prefix="" root="علم" pattern="عَالَم" suffix="يَّة" />
+				<ArabicLexical word="وَتَنْظِيمِ" lemma="تَنْظِيم" pos="مصرفة منتظمة" prefix="وَ" root="نظم" pattern="تَفْعِيل" suffix="" />
+				<ArabicLexical word="مُؤْتَمَرٍ" lemma="مُؤْتَمَر" pos="مصرفة منتظمة" prefix="" root="أمر" pattern="مُفْتَعَل" suffix="" />
+				<ArabicLexical word="إِسْلَامِيٍّ" lemma="إِسْلَامِيّ" pos="مصرفة منتظمة" prefix="" root="سلم" pattern="إِفْعَال" suffix="يّ" />
+				<ArabicLexical word="كَبِيرٍ" lemma="كَبِير" pos="مصرفة منتظمة" prefix="" root="كبر" pattern="فَعِيل" suffix="" />
+				<ArabicLexical word="يُشَارِكُ" lemma="شَارَكَ" pos="مصرفة منتظمة" prefix="ي" root="شرك" pattern="فَاعَلَ" suffix="" />
+				<ArabicLexical word="فِيهِ" lemma="فِي" pos="جامدة" prefix="" root="فِي" pattern="فِي" suffix="ه" />
+				<ArabicLexical word="أَئِمَّةُ" lemma="إِمَام" pos="مصرفة منتظمة" prefix="" root="أمم" pattern="أَفِلَّ" suffix="ة" />
+				<ArabicLexical word="اَلْفِكْرِ" lemma="فِكْر" pos="مصرفة منتظمة" prefix="ال" root="فكر" pattern="فِعْل" suffix="" />
+				<ArabicLexical word="اَلْإِسْلَامِيِّ" lemma="إِسْلَامِيّ" pos="مصرفة منتظمة" prefix="ال" root="سلم" pattern="إِفْعَال" suffix="يّ" />
+				<ArabicLexical word="وَعُلَمَاءُ" lemma="عَالِم" pos="مصرفة منتظمة" prefix="وَ" root="علم" pattern="فُعَلَاء" suffix="" />
+				<ArabicLexical word="اَلْأَزْهَرِ" lemma="أَزْهَر" pos="مصرفة منتظمة" prefix="ال" root="زهر" pattern="أَفْعَل" suffix="" />
+				<ArabicLexical word="اَلشَّرِيفِ" lemma="شَرِيف" pos="مصرفة منتظمة" prefix="ال" root="شرف" pattern="فَعِيل" suffix="" />
+				<ArabicLexical word="وَوِزَارَةِ" lemma="وِزَارَة" pos="مصرفة منتظمة" prefix="وَ" root="وزر" pattern="فِعَال" suffix="ة" />
+				<ArabicLexical word="اَلْأَوْقَافِ" lemma="وَقْف" pos="مصرفة منتظمة" prefix="ال" root="وقف" pattern="أَفْعَال" suffix="" />
+			</annotation>
+		</sentence>
+		<sentence id="06279">
+			<text>وَأَكَّدَ عَلَاءُ بُدُورٍ -سِكْرِتِيرْ عَامِّ مُسَاعِدِ اَلْمُحَافَظَةِ- أَنَّهُ تَمَّ تَشْكِيلُ لَجْنَةٍ مُوَسَّعَةٍ لِلْإِعْدَادِ لِلِاحْتِفَالِيَّةِ وَوَضْعِ اَلتَّرْتِيبَاتِ اَلنِّهَائِيَّةِ لِإِقَامَتِهَا فِي نَفْسِ اَلْمَوْقِعِ اَلَّذِي دَخَلَ مِنْهُ اَلْقَائِدُ عَمْرو بِنْ اَلْعَاصِ مِصْرَ مُنْذُ أَكْثَرَ مِنْ 1400 عَامٍ بِمِنْطَقَةِ اَلْمَسَاعِيدِ بِالْعَرِيشِ، وَهِيَ اَلْمِنْطَقَةُ اَلَّتِي شَهِدَتْ دُخُولَ قَوَافِلِ اَلْفَتْحِ اَلْإِسْلَامِيِّ لِمِصْرَ. </text>
+			<annotation>
+				<ArabicLexical word="وَأَكَّدَ" lemma="أَكَّدَ" pos="مصرفة منتظمة" prefix="وَ" root="أكد" pattern="فَعَّلَ" suffix="" />
+				<ArabicLexical word="عَلَاءُ" lemma="عَلَاء" pos="مصرفة منتظمة" prefix="" root="علو" pattern="فَعَال" suffix="" />
+				<ArabicLexical word="بُدُورٍ" lemma="بُدُور" pos="مصرفة منتظمة" prefix="" root="بدر" pattern="فُعُول" suffix="" />
+				<ArabicLexical word="سِكِرْتِيرْ" lemma="سِكِرْتِير" pos="غير عربية" prefix="" root="" pattern="" suffix="" />
+				<ArabicLexical word="عَامِّ" lemma="عَامّ" pos="مصرفة منتظمة" prefix="" root="عمم" pattern="فَالّ" suffix="" />
+				<ArabicLexical word="مُسَاعِدِ" lemma="مُسَاعِد" pos="مصرفة منتظمة" prefix="" root="سعد" pattern="مُفَاعِل" suffix="" />
+				<ArabicLexical word="اَلْمُحَافَظَةِ" lemma="مُحَافَظَة" pos="مصرفة منتظمة" prefix="ال" root="حفظ" pattern="مُفَاعَل" suffix="ة" />
+				<ArabicLexical word="أَنَّهُ" lemma="أَنَّ" pos="جامدة" prefix="" root="أَنَّ" pattern="أَنَّ" suffix="ه" />
+				<ArabicLexical word="تَمَّ" lemma="تَمَّ" pos="مصرفة منتظمة" prefix="" root="تمم" pattern="فَلَّ" suffix="" />
+				<ArabicLexical word="تَشْكِيلُ" lemma="تَشْكِيل" pos="مصرفة منتظمة" prefix="" root="شكل" pattern="تَفْعِيل" suffix="" />
+				<ArabicLexical word="لَجْنَةٍ" lemma="لَجْنَة" pos="مصرفة منتظمة" prefix="" root="لجن" pattern="فَعْل" suffix="ة" />
+				<ArabicLexical word="مُوَسَّعَةٍ" lemma="مُوَسَّع" pos="مصرفة منتظمة" prefix="" root="وسع" pattern="مُفَعَّل" suffix="ة" />
+				<ArabicLexical word="لِلْإِعْدَادِ" lemma="إِعْدَاد" pos="مصرفة منتظمة" prefix="لِل" root="عدد" pattern="إِفْعَال" suffix="" />
+				<ArabicLexical word="لِلِاحْتِفَالِيَّةِ" lemma="احْتِفَالِيّ" pos="مصرفة منتظمة" prefix="لِل" root="حفل" pattern="اِفْتِعَال" suffix="يَّة" />
+				<ArabicLexical word="وَوَضْعِ" lemma="وَضْع" pos="مصرفة منتظمة" prefix="وَ" root="وضع" pattern="فَعْل" suffix="" />
+				<ArabicLexical word="اَلتَّرْتِيبَاتِ" lemma="تَرْتِيب" pos="مصرفة منتظمة" prefix="ال" root="رتب" pattern="تَفْعِيل" suffix="ات" />
+				<ArabicLexical word="اَلنِّهَائِيَّةِ" lemma="نِهَائِيّ" pos="مصرفة منتظمة" prefix="ال" root="نهي" pattern="فِعَال" suffix="يَّة" />
+				<ArabicLexical word="لِإِقَامَتِهَا" lemma="إِقَامَة" pos="مصرفة منتظمة" prefix="لِ" root="قوم" pattern="إِفَعالَ" suffix="تهَا" />
+				<ArabicLexical word="فِي" lemma="فِي" pos="جامدة" prefix="" root="فِي" pattern="فِي" suffix="" />
+				<ArabicLexical word="نَفْسِ" lemma="نَفْس" pos="مصرفة منتظمة" prefix="" root="نفس" pattern="فَعْل" suffix="" />
+				<ArabicLexical word="اَلْمَوْقِعِ" lemma="مَوْقِع" pos="مصرفة منتظمة" prefix="ال" root="وقع" pattern="مَفْعِل" suffix="" />
+				<ArabicLexical word="اَلَّذِي" lemma="اَلَّذِي" pos="جامدة" prefix="ال" root="اَلَّذِي" pattern="لَذِي" suffix="" />
+				<ArabicLexical word="دَخَلَ" lemma="دَخَلَ" pos="مصرفة منتظمة" prefix="" root="دخل" pattern="فَعَلَ" suffix="" />
+				<ArabicLexical word="مِنْهُ" lemma="مِنْ" pos="جامدة" prefix="" root="مِنْ" pattern="مِنْ" suffix="ه" />
+				<ArabicLexical word="اَلْقَائِدُ" lemma="قَائِد" pos="مصرفة منتظمة" prefix="ال" root="قود" pattern="فَاعِل" suffix="" />
+				<ArabicLexical word="عَمْرُو" lemma="عَمْرُو" pos="غير عربية" prefix="" root="" pattern="" suffix="" />
+				<ArabicLexical word="بِنْ" lemma="اِبْن" pos="استثناء صرفي" prefix="" root="بنو" pattern="بِنْ" suffix="" />
+				<ArabicLexical word="اَلْعَاصِ" lemma="عَاص" pos="مصرفة منتظمة" prefix="ال" root="عوص" pattern="فَعل" suffix="" />
+				<ArabicLexical word="مِصْرَ" lemma="مِصْر" pos="مصرفة منتظمة" prefix="" root="مصر" pattern="فِعْل" suffix="" />
+				<ArabicLexical word="مُنْذُ" lemma="مُنْذُ" pos="جامدة" prefix="" root="مُنْذُ" pattern="مُنْذُ" suffix="" />
+				<ArabicLexical word="أَكْثَرَ" lemma="أَكْثَر" pos="مصرفة منتظمة" prefix="" root="كثر" pattern="أَفْعَل" suffix="" />
+				<ArabicLexical word="مِنْ" lemma="مِنْ" pos="جامدة" prefix="" root="مِنْ" pattern="مِنْ" suffix="" />
+				<ArabicLexical word="عَامٍ" lemma="عَام" pos="مصرفة منتظمة" prefix="" root="عوم" pattern="فَعل" suffix="" />
+				<ArabicLexical word="بِمِنْطَقَةِ" lemma="مِنْطَقَة" pos="مصرفة منتظمة" prefix="بِ" root="نطق" pattern="مِفْعَل" suffix="ة" />
+				<ArabicLexical word="اَلْمَسَاعِيدِ" lemma="-" pos="مصرفة منتظمة" prefix="ال" root="سعد" pattern="مَفَاعِيل" suffix="" />
+				<ArabicLexical word="بِالْعَرِيشِ" lemma="عَرِيش" pos="مصرفة منتظمة" prefix="بِال" root="عرش" pattern="فَعِيل" suffix="" />
+				<ArabicLexical word="وَهِيَ" lemma="هُوَ" pos="جامدة" prefix="وَ" root="هُوَ" pattern="هِيَ" suffix="" />
+				<ArabicLexical word="اَلْمِنْطَقَةُ" lemma="مِنْطَقَة" pos="مصرفة منتظمة" prefix="ال" root="نطق" pattern="مِفْعَل" suffix="ة" />
+				<ArabicLexical word="اَلَّتِي" lemma="اَلَّذِي" pos="جامدة" prefix="ال" root="اَلَّذِي" pattern="لَتِي" suffix="" />
+				<ArabicLexical word="شَهِدَتْ" lemma="شَهِدَ" pos="مصرفة منتظمة" prefix="" root="شهد" pattern="فَعِلَ" suffix="تْ" />
+				<ArabicLexical word="دُخُولَ" lemma="دُخُول" pos="مصرفة منتظمة" prefix="" root="دخل" pattern="فُعُول" suffix="" />
+				<ArabicLexical word="قَوَافِلِ" lemma="قَافِلَة" pos="مصرفة منتظمة" prefix="" root="قفل" pattern="فَوَاعِل" suffix="" />
+				<ArabicLexical word="اَلْفَتْحِ" lemma="فَتْح" pos="مصرفة منتظمة" prefix="ال" root="فتح" pattern="فَعْل" suffix="" />
+				<ArabicLexical word="اَلْإِسْلَامِيِّ" lemma="إِسْلَامِيّ" pos="مصرفة منتظمة" prefix="ال" root="سلم" pattern="إِفْعَال" suffix="يّ" />
+				<ArabicLexical word="لِمِصْرَ" lemma="مِصْر" pos="غير عربية" prefix="" root="" pattern="" suffix="" />
+			</annotation>
+		</sentence>
+		<sentence id="06280">
+			<text>وَمِنْ جَانِبِهِ.. قَالَ مُحَمَّدُ أَحْمَدَ عَبْدِ اَلْعَظِيمِ -مُدِيرُ اَلثَّقَافَةِ بِالْمُحَافِظَةِ-: إِنَّ اَلِاحْتِفَالِيَّةَ سَوْفَ تُقَامُ تَحْتَ عُنْوَانِ: مَوْكِبُ اَلنُّورِ وَسَتَحْكِي عَلَى اَلطَّبِيعَةِ دُخُولَ اَلْقَائِدِ اَلْإِسْلَامِيِّ عَمْرو بِنْ اَلْعَاصِ إِلَى مِصْرَ، وَكَيْفَ اِسْتَقْبَلَهُ شَعْبُهَا بِكُلِّ تَرْحِيبٍ، وَسَوْفَ يَشْتَرِكُ فِي هذَا  اَلْعَمَلِ اَلدِّرَامِيِّ اَلْعَدِيدُ مِنْ اَلْفِرَقِ اَلْقَوْمِيَّةِ وَالشَّعْبِيَّةِ، وَعَدَدٌ مِنْ اَلْفَنَّانِينَ، وَكَذلِكَ سَوْفَ يَتِمُّ تَنْظِيمُ مُؤْتَمَرٍ إِسْلَامِيٍّ كَبِيرٍ يَدُورُ حَوْلَ أَهَمِّيَّةِ اَلْفَتْحِ اَلْإِسْلَامِيِّ، وَكَيْفَ غَيَّرَ مَجْرَى اَلتَّارِيخِ، وَكَيْفَ شَكَّلَ اَلشَّخْصِيَّةَ اَلْمِصْرِيَّةَ بِحَيْثُ تَكُونُ اَلْمُدَافِعَ اَلْأَوَّلَ عَنْ اَلْإِسْلَامِ. </text>
+			<annotation>
+				<ArabicLexical word="وَمِنْ" lemma="مِنْ" pos="جامدة" prefix="وَ" root="مِنْ" pattern="مِنْ" suffix="" />
+				<ArabicLexical word="جَانِبِهِ" lemma="جَانِب" pos="مصرفة منتظمة" prefix="" root="جنب" pattern="فَاعِل" suffix="ه" />
+				<ArabicLexical word="قَالَ" lemma="قَالَ" pos="مصرفة منتظمة" prefix="" root="قول" pattern="فَعلَ" suffix="" />
+				<ArabicLexical word="مُحَمَّدُ" lemma="مُحَمَّد" pos="مصرفة منتظمة" prefix="" root="حمد" pattern="مُفَعَّل" suffix="" />
+				<ArabicLexical word="أَحْمَدَ" lemma="أَحْمَد" pos="مصرفة منتظمة" prefix="" root="حمد" pattern="أَفْعَل" suffix="" />
+				<ArabicLexical word="عَبْدِ" lemma="عَبْد" pos="مصرفة منتظمة" prefix="" root="عبد" pattern="فَعْل" suffix="" />
+				<ArabicLexical word="اَلْعَظِيمِ" lemma="عَظِيم" pos="مصرفة منتظمة" prefix="ال" root="عظم" pattern="فَعِيل" suffix="" />
+				<ArabicLexical word="مُدِيرُ" lemma="مُدِير" pos="مصرفة منتظمة" prefix="" root="دور" pattern="مُفِعل" suffix="" />
+				<ArabicLexical word="اَلثَّقَافَةِ" lemma="ثَقَافَة" pos="مصرفة منتظمة" prefix="ال" root="ثقف" pattern="فَعَال" suffix="ة" />
+				<ArabicLexical word="بِالْمُحَافِظَةِ" lemma="مُحَافِظ" pos="مصرفة منتظمة" prefix="بِال" root="حفظ" pattern="مُفَاعِل" suffix="ة" />
+				<ArabicLexical word="إِنَّ" lemma="أَنَّ" pos="جامدة" prefix="" root="إِنَّ" pattern="إِنَّ" suffix="" />
+				<ArabicLexical word="اَلِاحْتِفَالِيَّةَ" lemma="احْتِفَالِيّ" pos="مصرفة منتظمة" prefix="ال" root="حفل" pattern="اِفْتِعَال" suffix="يَّة" />
+				<ArabicLexical word="سَوْفَ" lemma="سَوْفَ" pos="مصرفة منتظمة" prefix="" root="سوف" pattern="فَعْل" suffix="" />
+				<ArabicLexical word="تُقَامُ" lemma="أَقَامَ" pos="مصرفة منتظمة" prefix="تُ" root="قوم" pattern="أَفَعلَ" suffix="" />
+				<ArabicLexical word="تَحْتَ" lemma="تَحْتَ" pos="جامدة" prefix="" root="تَحْتَ" pattern="تَحْتَ" suffix="" />
+				<ArabicLexical word="عُنْوَانِ" lemma="عُنْوَان" pos="مصرفة منتظمة" prefix="" root="عنون" pattern="فُعْلَال" suffix="" />
+				<ArabicLexical word="مَوْكِبُ" lemma="مَوْكِب" pos="مصرفة منتظمة" prefix="" root="وكب" pattern="مَفْعِل" suffix="" />
+				<ArabicLexical word="اَلنُّورِ" lemma="نُور" pos="مصرفة منتظمة" prefix="ال" root="نور" pattern="فُعل" suffix="" />
+				<ArabicLexical word="وَسَتَحْكِي" lemma="حَكَى" pos="مصرفة منتظمة" prefix="وَسَت" root="حكي" pattern="فْعِل" suffix="" />
+				<ArabicLexical word="عَلَى" lemma="عَلَى" pos="جامدة" prefix="" root="عَلَى" pattern="عَلَى" suffix="" />
+				<ArabicLexical word="اَلطَّبِيعَةِ" lemma="طَبِيعَة" pos="مصرفة منتظمة" prefix="ال" root="طبع" pattern="فَعِيل" suffix="ة" />
+				<ArabicLexical word="دُخُولَ" lemma="دُخُول" pos="مصرفة منتظمة" prefix="" root="دخل" pattern="فُعُول" suffix="" />
+				<ArabicLexical word="اَلْقَائِدِ" lemma="قَائِد" pos="مصرفة منتظمة" prefix="ال" root="قود" pattern="فَاعِل" suffix="" />
+				<ArabicLexical word="اَلْإِسْلَامِيِّ" lemma="إِسْلَامِيّ" pos="مصرفة منتظمة" prefix="ال" root="سلم" pattern="إِفْعَال" suffix="يّ" />
+				<ArabicLexical word="عَمْرُو" lemma="عَمْرُو" pos="غير عربية" prefix="" root="" pattern="" suffix="" />
+				<ArabicLexical word="بِنْ" lemma="اِبْن" pos="استثناء صرفي" prefix="" root="بنو" pattern="بِنْ" suffix="" />
+				<ArabicLexical word="اَلْعَاصِ" lemma="عَاص" pos="مصرفة منتظمة" prefix="ال" root="عوص" pattern="فَعل" suffix="" />
+				<ArabicLexical word="إِلَى" lemma="إِلَى" pos="جامدة" prefix="" root="إِلَى" pattern="إِلَى" suffix="" />
+				<ArabicLexical word="مِصْرَ" lemma="مِصْر" pos="مصرفة منتظمة" prefix="" root="مصر" pattern="فِعْل" suffix="" />
+				<ArabicLexical word="وَكَيْفَ" lemma="كَيْفَ" pos="مصرفة منتظمة" prefix="وَ" root="كيف" pattern="فَعْل" suffix="" />
+				<ArabicLexical word="اِسْتَقْبَلَهُ" lemma="اسْتَقْبَلَ" pos="مصرفة منتظمة" prefix="" root="قبل" pattern="اِسْتَفْعَلَ" suffix="ه" />
+				<ArabicLexical word="شَعْبُهَا" lemma="شَعْب" pos="مصرفة منتظمة" prefix="" root="شعب" pattern="فَعْل" suffix="هَا" />
+				<ArabicLexical word="بِكُلِّ" lemma="كُلّ" pos="جامدة" prefix="بِ" root="كُلّ" pattern="كُلّ" suffix="" />
+				<ArabicLexical word="تَرْحِيبٍ" lemma="تَرْحِيب" pos="مصرفة منتظمة" prefix="" root="رحب" pattern="تَفْعِيل" suffix="" />
+				<ArabicLexical word="وَسَوْفَ" lemma="سَوْفَ" pos="مصرفة منتظمة" prefix="وَ" root="سوف" pattern="فَعْل" suffix="" />
+				<ArabicLexical word="يَشْتَرِكُ" lemma="اشْتَرَكَ" pos="مصرفة منتظمة" prefix="ي" root="شرك" pattern="اِفْتَعَلَ" suffix="" />
+				<ArabicLexical word="فِي" lemma="فِي" pos="جامدة" prefix="" root="فِي" pattern="فِي" suffix="" />
+				<ArabicLexical word="هذَا" lemma="ذَا" pos="جامدة" prefix="" root="ذَا" pattern="هذَا" suffix="" />
+				<ArabicLexical word="اَلْعَمَلِ" lemma="عَمَل" pos="مصرفة منتظمة" prefix="ال" root="عمل" pattern="فَعَل" suffix="" />
+				<ArabicLexical word="اَلدِّرَامِيِّ" lemma="دِرَامِيّ" pos="غير عربية" prefix="" root="" pattern="" suffix="" />
+				<ArabicLexical word="اَلْعَدِيدُ" lemma="عَدِيد" pos="مصرفة منتظمة" prefix="ال" root="عدد" pattern="فَعِيل" suffix="" />
+				<ArabicLexical word="مِنْ" lemma="مِنْ" pos="جامدة" prefix="" root="مِنْ" pattern="مِنْ" suffix="" />
+				<ArabicLexical word="اَلْفِرَقِ" lemma="فِرْقَة" pos="مصرفة منتظمة" prefix="ال" root="فرق" pattern="فِعَل" suffix="" />
+				<ArabicLexical word="اَلْقَوْمِيَّةِ" lemma="قَوْمِيّ" pos="مصرفة منتظمة" prefix="ال" root="قوم" pattern="فَعْل" suffix="يَّة" />
+				<ArabicLexical word="وَالشَّعْبِيَّةِ" lemma="شَعْبِيّ" pos="مصرفة منتظمة" prefix="وَال" root="شعب" pattern="فَعْل" suffix="يَّة" />
+				<ArabicLexical word="وَعَدَدٌ" lemma="عَدَد" pos="مصرفة منتظمة" prefix="وَ" root="عدد" pattern="فَعَل" suffix="" />
+				<ArabicLexical word="مِنْ" lemma="مِنْ" pos="جامدة" prefix="" root="مِنْ" pattern="مِنْ" suffix="" />
+				<ArabicLexical word="اَلْفَنَّانِينَ" lemma="فَنَّان" pos="مصرفة منتظمة" prefix="ال" root="فنن" pattern="فَعَّال" suffix="ينَ" />
+				<ArabicLexical word="وَكَذلِكَ" lemma="ذَا" pos="جامدة" prefix="وَكَ" root="ذَا" pattern="ذلِ" suffix="كَ" />
+				<ArabicLexical word="سَوْفَ" lemma="سَوْفَ" pos="مصرفة منتظمة" prefix="" root="سوف" pattern="فَعْل" suffix="" />
+				<ArabicLexical word="يَتِمُّ" lemma="تَمَّ" pos="مصرفة منتظمة" prefix="ي" root="تمم" pattern="فِلّ" suffix="" />
+				<ArabicLexical word="تَنْظِيمُ" lemma="تَنْظِيم" pos="مصرفة منتظمة" prefix="" root="نظم" pattern="تَفْعِيل" suffix="" />
+				<ArabicLexical word="مُؤْتَمَرٍ" lemma="مُؤْتَمَر" pos="مصرفة منتظمة" prefix="" root="أمر" pattern="مُفْتَعَل" suffix="" />
+				<ArabicLexical word="إِسْلَامِيٍّ" lemma="إِسْلَامِيّ" pos="مصرفة منتظمة" prefix="" root="سلم" pattern="إِفْعَال" suffix="يّ" />
+				<ArabicLexical word="كَبِيرٍ" lemma="كَبِير" pos="مصرفة منتظمة" prefix="" root="كبر" pattern="فَعِيل" suffix="" />
+				<ArabicLexical word="يَدُورُ" lemma="دَارَ" pos="مصرفة منتظمة" prefix="ي" root="دور" pattern="فُعل" suffix="" />
+				<ArabicLexical word="حَوْلَ" lemma="حَوْل" pos="مصرفة منتظمة" prefix="" root="حول" pattern="فَعْل" suffix="" />
+				<ArabicLexical word="أَهَمِّيَّةِ" lemma="أَهَمِّيَّة" pos="مصرفة منتظمة" prefix="" root="همم" pattern="أَفَلّ" suffix="يَّة" />
+				<ArabicLexical word="اَلْفَتْحِ" lemma="فَتْح" pos="مصرفة منتظمة" prefix="ال" root="فتح" pattern="فَعْل" suffix="" />
+				<ArabicLexical word="اَلْإِسْلَامِيِّ" lemma="إِسْلَامِيّ" pos="مصرفة منتظمة" prefix="ال" root="سلم" pattern="إِفْعَال" suffix="يّ" />
+				<ArabicLexical word="وَكَيْفَ" lemma="كَيْفَ" pos="مصرفة منتظمة" prefix="وَ" root="كيف" pattern="فَعْل" suffix="" />
+				<ArabicLexical word="غَيَّرَ" lemma="غَيَّرَ" pos="مصرفة منتظمة" prefix="" root="غير" pattern="فَعَّلَ" suffix="" />
+				<ArabicLexical word="مَجْرَى" lemma="مَجْرَى" pos="مصرفة منتظمة" prefix="" root="جري" pattern="مَفْعَل" suffix="" />
+				<ArabicLexical word="اَلتَّارِيخِ" lemma="تَارِيخ" pos="استثناء صرفي" prefix="ال" root="أرخ" pattern="تَارِيخ" suffix="" />
+				<ArabicLexical word="وَكَيْفَ" lemma="كَيْفَ" pos="مصرفة منتظمة" prefix="وَ" root="كيف" pattern="فَعْل" suffix="" />
+				<ArabicLexical word="شَكَّلَ" lemma="شَكَّلَ" pos="مصرفة منتظمة" prefix="" root="شكل" pattern="فَعَّلَ" suffix="" />
+				<ArabicLexical word="اَلشَّخْصِيَّةَ" lemma="شَخْصِيَّة" pos="مصرفة منتظمة" prefix="ال" root="شخص" pattern="فَعْل" suffix="يَّة" />
+				<ArabicLexical word="اَلْمِصْرِيَّةَ" lemma="مِصْرِيّ" pos="مصرفة منتظمة" prefix="ال" root="مصر" pattern="فِعْل" suffix="يَّة" />
+				<ArabicLexical word="بِحَيْثُ" lemma="حَيْثُ" pos="جامدة" prefix="بِ" root="حَيْثُ" pattern="حَيْثُ" suffix="" />
+				<ArabicLexical word="تَكُونُ" lemma="كَانَ" pos="مصرفة منتظمة" prefix="ت" root="كون" pattern="فُعل" suffix="" />
+				<ArabicLexical word="اَلْمُدَافِعَ" lemma="مُدَافِع" pos="مصرفة منتظمة" prefix="ال" root="دفع" pattern="مُفَاعِل" suffix="" />
+				<ArabicLexical word="اَلْأَوَّلَ" lemma="أَوَّل" pos="استثناء صرفي" prefix="ال" root="أول" pattern="أَوَّل" suffix="" />
+				<ArabicLexical word="عَنْ" lemma="عَنْ" pos="جامدة" prefix="" root="عَنْ" pattern="عَنْ" suffix="" />
+				<ArabicLexical word="اَلْإِسْلَامِ" lemma="إِسْلَام" pos="مصرفة منتظمة" prefix="ال" root="سلم" pattern="إِفْعَال" suffix="" />
+			</annotation>
+		</sentence>
+		<sentence id="06281">
+			<text>وَسَيُشَارِكُ فِي اَلِاحْتِفَالِ عَدَدٌ كَبِيرٌ مِنْ عُلَمَاءِ اَلْأَزْهَرِ اَلشَّرِيفِ، عَلَى رَأْسِهِمْ شَيْخُ اَلْأَزْهَرِ د.مُحَمَّدُ سَيِّدِ طَنْطَاوِيٌّ، وَوَزِيرُ اَلْأَوْقَافِ د.مَحْمُودُ زُقْزُوقٍ، وَمُفْتِي اَلْجُمْهُورِيَّةِ د.نَصْرُ فَرِيدِ وَاصِلٍ. </text>
+			<annotation>
+				<ArabicLexical word="وَسَيُشَارِكُ" lemma="شَارَكَ" pos="مصرفة منتظمة" prefix="وَسَي" root="شرك" pattern="فَاعَلَ" suffix="" />
+				<ArabicLexical word="فِي" lemma="فِي" pos="جامدة" prefix="" root="فِي" pattern="فِي" suffix="" />
+				<ArabicLexical word="اَلِاحْتِفَالِ" lemma="احْتِفَال" pos="مصرفة منتظمة" prefix="ال" root="حفل" pattern="اِفْتِعَال" suffix="" />
+				<ArabicLexical word="عَدَدٌ" lemma="عَدَد" pos="مصرفة منتظمة" prefix="" root="عدد" pattern="فَعَل" suffix="" />
+				<ArabicLexical word="كَبِيرٌ" lemma="كَبِير" pos="مصرفة منتظمة" prefix="" root="كبر" pattern="فَعِيل" suffix="" />
+				<ArabicLexical word="مِنْ" lemma="مِنْ" pos="جامدة" prefix="" root="مِنْ" pattern="مِنْ" suffix="" />
+				<ArabicLexical word="عُلَمَاءِ" lemma="عَالِم" pos="مصرفة منتظمة" prefix="" root="علم" pattern="فُعَلَاء" suffix="" />
+				<ArabicLexical word="اَلْأَزْهَرِ" lemma="أَزْهَر" pos="مصرفة منتظمة" prefix="ال" root="زهر" pattern="أَفْعَل" suffix="" />
+				<ArabicLexical word="اَلشَّرِيفِ" lemma="شَرِيف" pos="مصرفة منتظمة" prefix="ال" root="شرف" pattern="فَعِيل" suffix="" />
+				<ArabicLexical word="عَلَى" lemma="عَلَى" pos="جامدة" prefix="" root="عَلَى" pattern="عَلَى" suffix="" />
+				<ArabicLexical word="رَأْسِهِمْ" lemma="رَأْس" pos="مصرفة منتظمة" prefix="" root="رأس" pattern="فَعْل" suffix="همْ" />
+				<ArabicLexical word="شَيْخُ" lemma="شَيْخ" pos="مصرفة منتظمة" prefix="" root="شيخ" pattern="فَعْل" suffix="" />
+				<ArabicLexical word="اَلْأَزْهَرِ" lemma="أَزْهَر" pos="مصرفة منتظمة" prefix="ال" root="زهر" pattern="أَفْعَل" suffix="" />
+				<ArabicLexical word="د" lemma="+" pos="غير عربية" prefix="" root="" pattern="" suffix="" />
+				<ArabicLexical word="مُحَمَّدُ" lemma="مُحَمَّد" pos="مصرفة منتظمة" prefix="" root="حمد" pattern="مُفَعَّل" suffix="" />
+				<ArabicLexical word="سَيِّدِ" lemma="سَيِّد" pos="مصرفة منتظمة" prefix="" root="سود" pattern="فَعِّل" suffix="" />
+				<ArabicLexical word="طَنْطَاوِيٌّ" lemma="طَنْطَاوِيّ" pos="غير عربية" prefix="" root="" pattern="" suffix="" />
+				<ArabicLexical word="وَوَزِيرُ" lemma="وَزِير" pos="مصرفة منتظمة" prefix="وَ" root="وزر" pattern="فَعِيل" suffix="" />
+				<ArabicLexical word="اَلْأَوْقَافِ" lemma="وَقْف" pos="مصرفة منتظمة" prefix="ال" root="وقف" pattern="أَفْعَال" suffix="" />
+				<ArabicLexical word="د" lemma="+" pos="غير عربية" prefix="" root="" pattern="" suffix="" />
+				<ArabicLexical word="مَحْمُودُ" lemma="مَحْمُود" pos="مصرفة منتظمة" prefix="" root="حمد" pattern="مَفْعُول" suffix="" />
+				<ArabicLexical word="زُقْزُوقٍ" lemma="-" pos="مصرفة منتظمة" prefix="" root="زقزق" pattern="فُعْلُول" suffix="" />
+				<ArabicLexical word="وَمُفْتِي" lemma="مُفْتِي" pos="مصرفة منتظمة" prefix="وَ" root="فتو" pattern="مُفْعِل" suffix="" />
+				<ArabicLexical word="اَلْجُمْهُورِيَّةِ" lemma="جُمْهُورِيّ" pos="مصرفة منتظمة" prefix="ال" root="جمهر" pattern="فُعْلُول" suffix="يَّة" />
+				<ArabicLexical word="د" lemma="+" pos="غير عربية" prefix="" root="" pattern="" suffix="" />
+				<ArabicLexical word="نَصْرُ" lemma="نَصْر" pos="مصرفة منتظمة" prefix="" root="نصر" pattern="فَعْل" suffix="" />
+				<ArabicLexical word="فَرِيدِ" lemma="فَرِيد" pos="مصرفة منتظمة" prefix="" root="فرد" pattern="فَعِيل" suffix="" />
+				<ArabicLexical word="وَاصِلٍ" lemma="وَاصِل" pos="مصرفة منتظمة" prefix="" root="وصل" pattern="فَاعِل" suffix="" />
+			</annotation>
+		</sentence>
+		<sentence id="06282">
+			<text>وَتَقُومُ اَلْمُحَافَظَةُ اَلْآنَ بِإِقَامَةِ عِدَّةِ مَسَارِحَ بِمِنْطَقَةِ اَلِاحْتِفَالِ اَلْمَلِيئَةِ بِأَشْجَارِ اَلنَّخِيلِ، اَلَّتِي تُطِلُّ عَلَى مَدِينَةِ اَلْعَرِيشِ، وَسَوْفَ يَتِمُّ تَقْدِيمُ عُرُوضٍ لِلْخُيُولِ وَالْإِبِلِ اَلْعَرَبِيَّةِ، وَمَجْمُوعَاتٍ مِنْ اَلْبَدْوِ تُمَثِّلُ اَلْقَبَائِلَ اَلْبَدَوِيَّةَ بِسَيْنَاءَ. </text>
+			<annotation>
+				<ArabicLexical word="وَتَقُومُ" lemma="قَامَ" pos="مصرفة منتظمة" prefix="وَت" root="قوم" pattern="فُعل" suffix="" />
+				<ArabicLexical word="اَلْمُحَافَظَةُ" lemma="مُحَافَظَة" pos="مصرفة منتظمة" prefix="ال" root="حفظ" pattern="مُفَاعَل" suffix="ة" />
+				<ArabicLexical word="اَلْآنَ" lemma="آن" pos="مصرفة منتظمة" prefix="ال" root="أون" pattern="فَعل" suffix="" />
+				<ArabicLexical word="بِإِقَامَةِ" lemma="إِقَامَة" pos="مصرفة منتظمة" prefix="بِ" root="قوم" pattern="إِفَعالَ" suffix="ة" />
+				<ArabicLexical word="عِدَّةِ" lemma="عِدَّة" pos="مصرفة منتظمة" prefix="" root="عدد" pattern="فِلّ" suffix="ة" />
+				<ArabicLexical word="مَسَارِحَ" lemma="مَسْرَح" pos="مصرفة منتظمة" prefix="" root="سرح" pattern="مَفَاعِل" suffix="" />
+				<ArabicLexical word="بِمِنْطَقَةِ" lemma="مِنْطَقَة" pos="مصرفة منتظمة" prefix="بِ" root="نطق" pattern="مِفْعَل" suffix="ة" />
+				<ArabicLexical word="اَلِاحْتِفَالِ" lemma="احْتِفَال" pos="مصرفة منتظمة" prefix="ال" root="حفل" pattern="اِفْتِعَال" suffix="" />
+				<ArabicLexical word="اَلْمَلِيئَةِ" lemma="مَلِيئَة" pos="مصرفة منتظمة" prefix="ال" root="ملأ" pattern="فَعِيل" suffix="ة" />
+				<ArabicLexical word="بِأَشْجَارِ" lemma="شَجَرَة" pos="مصرفة منتظمة" prefix="بِ" root="شجر" pattern="أَفْعَال" suffix="" />
+				<ArabicLexical word="اَلنَّخِيلِ" lemma="نَخْلَة" pos="مصرفة منتظمة" prefix="ال" root="نخل" pattern="فَعِيل" suffix="" />
+				<ArabicLexical word="اَلَّتِي" lemma="اَلَّذِي" pos="جامدة" prefix="ال" root="اَلَّذِي" pattern="لَتِي" suffix="" />
+				<ArabicLexical word="تُطِلُّ" lemma="أَطَلَّ" pos="مصرفة منتظمة" prefix="ت" root="طلل" pattern="أَفَلَّ" suffix="" />
+				<ArabicLexical word="عَلَى" lemma="عَلَى" pos="جامدة" prefix="" root="عَلَى" pattern="عَلَى" suffix="" />
+				<ArabicLexical word="مَدِينَةِ" lemma="مَدِينَة" pos="مصرفة منتظمة" prefix="" root="مدن" pattern="فَعِيل" suffix="ة" />
+				<ArabicLexical word="اَلْعَرِيشِ" lemma="عَرِيش" pos="مصرفة منتظمة" prefix="ال" root="عرش" pattern="فَعِيل" suffix="" />
+				<ArabicLexical word="وَسَوْفَ" lemma="سَوْفَ" pos="مصرفة منتظمة" prefix="وَ" root="سوف" pattern="فَعْل" suffix="" />
+				<ArabicLexical word="يَتِمُّ" lemma="تَمَّ" pos="مصرفة منتظمة" prefix="ي" root="تمم" pattern="فِلّ" suffix="" />
+				<ArabicLexical word="تَقْدِيمُ" lemma="تَقْدِيم" pos="مصرفة منتظمة" prefix="" root="قدم" pattern="تَفْعِيل" suffix="" />
+				<ArabicLexical word="عُرُوضٍ" lemma="عَرْض" pos="مصرفة منتظمة" prefix="" root="عرض" pattern="فُعُول" suffix="" />
+				<ArabicLexical word="لِلْخُيُولِ" lemma="خَيْل" pos="مصرفة منتظمة" prefix="لِل" root="خيل" pattern="فُعُول" suffix="" />
+				<ArabicLexical word="وَالْإِبِلِ" lemma="إِبِل" pos="استثناء صرفي" prefix="وَال" root="أبل" pattern="إِبِل" suffix="" />
+				<ArabicLexical word="اَلْعَرَبِيَّةِ" lemma="عَرَبِيّ" pos="مصرفة منتظمة" prefix="ال" root="عرب" pattern="فَعَل" suffix="يَّة" />
+				<ArabicLexical word="وَمَجْمُوعَاتٍ" lemma="مَجْمُوعَة" pos="مصرفة منتظمة" prefix="وَ" root="جمع" pattern="مَفْعُول" suffix="ات" />
+				<ArabicLexical word="مِنْ" lemma="مِنْ" pos="جامدة" prefix="" root="مِنْ" pattern="مِنْ" suffix="" />
+				<ArabicLexical word="اَلْبَدْوِ" lemma="بَدْو" pos="مصرفة منتظمة" prefix="ال" root="بدو" pattern="فَعْل" suffix="" />
+				<ArabicLexical word="تُمَثِّلُ" lemma="مَثَّلَ" pos="مصرفة منتظمة" prefix="ت" root="مثل" pattern="فَعَّلَ" suffix="" />
+				<ArabicLexical word="اَلْقَبَائِلَ" lemma="قَبَائِل" pos="مصرفة منتظمة" prefix="ال" root="قبل" pattern="فَعَائِل" suffix="" />
+				<ArabicLexical word="اَلْبَدَوِيَّةَ" lemma="بَدَوِيَّة" pos="مصرفة منتظمة" prefix="ال" root="بدو" pattern="فَعَل" suffix="يَّة" />
+				<ArabicLexical word="بِسَيْنَاءَ" lemma="سَيْنَاء" pos="معربة" prefix="بِ" root="سَيْنَاء" pattern="سَيْنَاء" suffix="" />
+			</annotation>
+		</sentence>
+		<sentence id="06283">
+			<text>يَفْتَتِحُ اَلِاحْتِفَالِيَّةَ شَيْخُ اَلْأَزْهَرِ وَوُزَرَاءُ اَلثَّقَافَةِ وَالْأَوْقَافِ وَالشَّبَابِ وَالرِّيَاضَةِ وَالْمُفْتِي وَرَئِيسُ جَامِعَةِ اَلْأَزْهَرِ وَشَخْصِيَّاتٌ تُمَثِّلُ اَلْأَزْهَرَ وَالْكَنِيسَةَ اَلْمِصْرِيَّةَ. </text>
+			<annotation>
+				<ArabicLexical word="يَفْتَتِحُ" lemma="افْتَتَحَ" pos="مصرفة منتظمة" prefix="ي" root="فتح" pattern="اِفْتَعَلَ" suffix="" />
+				<ArabicLexical word="اَلِاحْتِفَالِيَّةَ" lemma="احْتِفَالِيّ" pos="مصرفة منتظمة" prefix="ال" root="حفل" pattern="اِفْتِعَال" suffix="يَّة" />
+				<ArabicLexical word="شَيْخُ" lemma="شَيْخ" pos="مصرفة منتظمة" prefix="" root="شيخ" pattern="فَعْل" suffix="" />
+				<ArabicLexical word="اَلْأَزْهَرِ" lemma="أَزْهَر" pos="مصرفة منتظمة" prefix="ال" root="زهر" pattern="أَفْعَل" suffix="" />
+				<ArabicLexical word="وَوُزَرَاءُ" lemma="وَزِير" pos="مصرفة منتظمة" prefix="وَ" root="وزر" pattern="فُعَلَاء" suffix="" />
+				<ArabicLexical word="اَلثَّقَافَةِ" lemma="ثَقَافَة" pos="مصرفة منتظمة" prefix="ال" root="ثقف" pattern="فَعَال" suffix="ة" />
+				<ArabicLexical word="وَالْأَوْقَافِ" lemma="وَقْف" pos="مصرفة منتظمة" prefix="وَال" root="وقف" pattern="أَفْعَال" suffix="" />
+				<ArabicLexical word="وَالشَّبَابِ" lemma="شَبَاب" pos="مصرفة منتظمة" prefix="وَال" root="شبب" pattern="فَعَال" suffix="" />
+				<ArabicLexical word="وَالرِّيَاضَةِ" lemma="رِيَاضَة" pos="مصرفة منتظمة" prefix="وَال" root="روض" pattern="فِعَال" suffix="ة" />
+				<ArabicLexical word="وَالْمُفْتِي" lemma="مُفْت" pos="مصرفة منتظمة" prefix="وَال" root="فتو" pattern="مُفْعِل" suffix="" />
+				<ArabicLexical word="وَرَئِيسُ" lemma="رَئِيس" pos="مصرفة منتظمة" prefix="وَ" root="رأس" pattern="فَعِيل" suffix="" />
+				<ArabicLexical word="جَامِعَةِ" lemma="جَامِعَة" pos="مصرفة منتظمة" prefix="" root="جمع" pattern="فَاعِل" suffix="ة" />
+				<ArabicLexical word="اَلْأَزْهَرِ" lemma="أَزْهَر" pos="مصرفة منتظمة" prefix="ال" root="زهر" pattern="أَفْعَل" suffix="" />
+				<ArabicLexical word="وَشَخْصِيَّاتٌ" lemma="شَخْصِيَّة" pos="مصرفة منتظمة" prefix="وَ" root="شخص" pattern="فَعْل" suffix="يَّات" />
+				<ArabicLexical word="تُمَثِّلُ" lemma="مَثَّلَ" pos="مصرفة منتظمة" prefix="ت" root="مثل" pattern="فَعَّلَ" suffix="" />
+				<ArabicLexical word="اَلْأَزْهَرَ" lemma="أَزْهَر" pos="مصرفة منتظمة" prefix="ال" root="زهر" pattern="أَفْعَل" suffix="" />
+				<ArabicLexical word="وَالْكَنِيسَةَ" lemma="كَنِيسَة" pos="مصرفة منتظمة" prefix="وَال" root="كنس" pattern="فَعِيل" suffix="ة" />
+				<ArabicLexical word="اَلْمِصْرِيَّةَ" lemma="مِصْرِيّ" pos="مصرفة منتظمة" prefix="ال" root="مصر" pattern="فِعْل" suffix="يَّة" />
+			</annotation>
+		</sentence>
+		<sentence id="06284">
+			<text>يُذْكَرُ أَنَّ اَلْأَزْهَرَ كَانَ قَدْ أَقَامَ اِحْتِفَالًا مُنْذُ أُسْبُوعَيْنِ بِذِكْرَى دُخُولِ اَلْإِسْلَامِ مِصْرَ، وَنَظَّمَ مُؤْتَمَرًا عَالَمِيًّا شَارَكَ فِيهِ اَلْعَدِيدُ مِنْ اَلْعُلَمَاءِ وَالْمُفَكِّرِينَ اَلْإِسْلَامِيِّينَ</text>
+			<annotation>
+				<ArabicLexical word="يُذْكَرُ" lemma="ذَكَرَ" pos="مصرفة منتظمة" prefix="يُ" root="ذكر" pattern="فْعَل" suffix="" />
+				<ArabicLexical word="أَنَّ" lemma="أَنَّ" pos="جامدة" prefix="" root="أَنَّ" pattern="أَنَّ" suffix="" />
+				<ArabicLexical word="اَلْأَزْهَرَ" lemma="أَزْهَر" pos="مصرفة منتظمة" prefix="ال" root="زهر" pattern="أَفْعَل" suffix="" />
+				<ArabicLexical word="كَانَ" lemma="كَانَ" pos="مصرفة منتظمة" prefix="" root="كون" pattern="فَعلَ" suffix="" />
+				<ArabicLexical word="قَدْ" lemma="قَدْ" pos="جامدة" prefix="" root="قَدْ" pattern="قَدْ" suffix="" />
+				<ArabicLexical word="أَقَامَ" lemma="أَقَامَ" pos="مصرفة منتظمة" prefix="" root="قوم" pattern="أَفَعلَ" suffix="" />
+				<ArabicLexical word="اِحْتِفَالًا" lemma="احْتِفَال" pos="مصرفة منتظمة" prefix="" root="حفل" pattern="اِفْتِعَال" suffix="" />
+				<ArabicLexical word="مُنْذُ" lemma="مُنْذُ" pos="جامدة" prefix="" root="مُنْذُ" pattern="مُنْذُ" suffix="" />
+				<ArabicLexical word="أُسْبُوعَيْنِ" lemma="أُسْبُوع" pos="مصرفة منتظمة" prefix="" root="سبع" pattern="أُفْعُول" suffix="يْنِ" />
+				<ArabicLexical word="بِذِكْرَى" lemma="ذِكْرَى" pos="استثناء صرفي" prefix="بِ" root="ذكر" pattern="ذِكْرَى" suffix="" />
+				<ArabicLexical word="دُخُولِ" lemma="دُخُول" pos="مصرفة منتظمة" prefix="" root="دخل" pattern="فُعُول" suffix="" />
+				<ArabicLexical word="اَلْإِسْلَامِ" lemma="إِسْلَام" pos="مصرفة منتظمة" prefix="ال" root="سلم" pattern="إِفْعَال" suffix="" />
+				<ArabicLexical word="مِصْرَ" lemma="مِصْر" pos="مصرفة منتظمة" prefix="" root="مصر" pattern="فِعْل" suffix="" />
+				<ArabicLexical word="وَنَظَّمَ" lemma="نَظَّمَ" pos="مصرفة منتظمة" prefix="وَ" root="نظم" pattern="فَعَّلَ" suffix="" />
+				<ArabicLexical word="مُؤْتَمَرًا" lemma="مُؤْتَمَر" pos="مصرفة منتظمة" prefix="" root="أمر" pattern="مُفْتَعَل" suffix="" />
+				<ArabicLexical word="عَالَمِيًّا" lemma="عَالَمِيّ" pos="استثناء صرفي" prefix="" root="علم" pattern="عَالَم" suffix="يّ" />
+				<ArabicLexical word="شَارَكَ" lemma="شَارَكَ" pos="مصرفة منتظمة" prefix="" root="شرك" pattern="فَاعَلَ" suffix="" />
+				<ArabicLexical word="فِيهِ" lemma="فِي" pos="جامدة" prefix="" root="فِي" pattern="فِي" suffix="ه" />
+				<ArabicLexical word="اَلْعَدِيدُ" lemma="عَدِيد" pos="مصرفة منتظمة" prefix="ال" root="عدد" pattern="فَعِيل" suffix="" />
+				<ArabicLexical word="مِنْ" lemma="مِنْ" pos="جامدة" prefix="" root="مِنْ" pattern="مِنْ" suffix="" />
+				<ArabicLexical word="اَلْعُلَمَاءِ" lemma="عَالِم" pos="مصرفة منتظمة" prefix="ال" root="علم" pattern="فُعَلَاء" suffix="" />
+				<ArabicLexical word="وَالْمُفَكِّرِينَ" lemma="مُفَكِّر" pos="مصرفة منتظمة" prefix="وَال" root="فكر" pattern="مُفَعِّل" suffix="ينَ" />
+				<ArabicLexical word="اَلْإِسْلَامِيِّينَ" lemma="إِسْلَامِيّ" pos="مصرفة منتظمة" prefix="ال" root="سلم" pattern="إِفْعَال" suffix="يِّينَ" />
+			</annotation>
+		</sentence>
+	</FILE>
+	</NEMLAR>

@@ -1,0 +1,134 @@
+#### Corpus :
+
+Pour un projet de lemmatisation arabe par **BiLSTM filtré** dans le cadre de ton master à l'UMP, le **meilleur choix global pour démarrer immédiatement** est **UD_Arabic-PADT**, tout en gardant un œil sur **Alkhalil Corpus**  et **NEMLAR** selon ce que le professeur peut te fournir.
+
+---
+
+### 1. Comparatif des meilleurs corpus pour ton projet
+
+| Corpus                          | Contenu & taille                                                                                                                                                       |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **UD_Arabic-PADT**              | Arabe standard moderne (presse), 7 664 phrases / 282 384 mots syntaxiques, lemmes vocalisés et formes de surface non vocalisées.                                       |
+| **Alkhalil Corpus (lemmatisé)** | ~1 million de mots en arabe standard moderne, annotés en lemmes via une approche semi-automatique (AlKhalil + MADAMIRA + validation).                                  |
+| **NEMLAR Written Corpus**       | ~500 000 mots répartis sur 13 domaines d'arabe standard moderne, richement annoté (lemme, racine, schème, clitiques, etc.).                                            |
+
+| Corpus                          | Format & accès                                                                                                                                                         |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **UD_Arabic-PADT**              | Format **CoNLL-U**, open source sur GitHub (`UniversalDependencies/UD_Arabic-PADT`) avec splits `train`, `dev`, `test` prêts à l'emploi.                               |
+| **Alkhalil Corpus (lemmatisé)** | Publié en 2026 (Belayachi & Mazroui, AbjadNLP 2026) et annoncé en open source sur Hugging Face.                                                                        |
+| **NEMLAR Written Corpus**       | Format **XML**, soumis à licence ELRA (`ELRA-W0042`).                                                                                                                  |
+
+| Corpus                          | Verdict pour ton projet                                                                                                                                                |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **UD_Arabic-PADT**              | **Le meilleur choix immédiat.** Zéro blocage de licence, splits officiels déjà découpés, idéal pour développer, tester et entraîner avec Antigravity.                  |
+| **Alkhalil Corpus (lemmatisé)** | **Le meilleur choix thématique.** Très pertinent vis-à-vis du laboratoire Oujda-NLP, à vérifier avec le prof ou à télécharger si le dépôt Hugging Face est accessible. |
+| **NEMLAR Written Corpus**       | **Excellent corpus de benchmark / test**, mais uniquement si le professeur ou le laboratoire vous en donne l'accès.                                                    |
+
+---
+
+### 2. Quelle stratégie adopter ? (Le « mieux » en pratique)
+
+1. **Prendre UD_Arabic-PADT comme corpus principal de développement et d'entraînement :**
+* Tu peux le récupérer directement via GitHub (`UniversalDependencies/UD_Arabic-PADT`) sans attendre qui que ce soit.
+* Il possède déjà des fichiers séparés (`train`, `dev`, `test`), des mots non vocalisés dans la colonne `FORM` et des lemmes vocalisés dans `LEMMA`, ce qui colle parfaitement à la logique de désambiguïsation morphologique.
+
+
+2. **Demander au professeur pendant le meet s'il a un extrait de NEMLAR ou d'Alkhalil Corpus :**
+* Si le professeur vous fournit un corpus du laboratoire (comme un extrait de **NEMLAR** ou d'**Alkhalil Corpus**), vous pourrez l'utiliser comme **jeu de test indépendant** ou comme second benchmark pour enrichir votre rapport et votre comparaison avec les résultats du cours.
+
+
+
+---
+
+### 3. Ce qu'il faut surveiller dans le code (surtout avec UD_Arabic-PADT)
+
+* **Ignorer les lignes d'intervalle (tokens multi-mots) :** dans le format CoNLL-U d'UD_Arabic-PADT, un mot agglutiné peut apparaître sous forme d'intervalle (ex. `4-5`) suivi des mots syntaxiques (`4`, `5`). Il faut ne garder que les lignes où l'identifiant est un entier (`isinstance(token_id, int)`).
+* **Aligner la normalisation :** normaliser les mots d'entrée de la même façon entre le corpus et l'analyseur morphologique, tout en conservant la forme vocalisée des lemmes cibles.
+
+
+#### Vue Global de projet :
+
+                       [Corpus brut : UD_Arabic-PADT (.conllu)]
+                                            │
+                                            ▼  (Étape 1 : Prétraitement & filtrage CoNLL-U)
+             [Séquences nettoyées : tokens_norm + lemmes vocalisés (.jsonl)]
+                                            │
+        ├──────────────────────────────────────────────────────────────────────────┐
+        ▼  (Étape 2 : Analyse morphologique hors contexte)                         ▼  (Étape 3 : Vocabulaires & Lexique)
+ [Analyseur : CAMeL Tools / AlKhalil]                                [Construction V_m, V_l & L_mor (train uniquement)]
+        │                                                                            │
+        └────────────────────────────────────────┬───────────────────────────────────┘
+                                                 ▼  (Étape 4 : Dataset PyTorch & Masques)
+                   [Lots (B, T) : word_ids, lemma_ids, candidate_mask + fallback anti-NaN]
+                                                 │
+             ┌───────────────────────────────────┴───────────────────────┐
+             ▼                                                           ▼
+   [BiLSTM Baseline]                                            [BiLSTM Filtré]
+   Embedding (128)                                              Embedding (128)
+   BiLSTM (256)                                                 BiLSTM (256)
+   Linear (|V_l|)                                               Linear (|V_l|)
+             │                                                           │
+             │                                             Masque M_t (-inf hors L_mor)
+             │                                           Softmax (renormalisé sur candidats)
+             ▼                                                           ▼
+         [Entraînement (train/dev) & Évaluation comparative (test / NEMLAR)]
+                                          │
+                                          ▼  (Étape 6 : Inférence CLI)
+           [Phrase arabe brute -> (mot, lemme vocalisé, probabilité)]
+
+
+#### Les 6 étapes de l'architecture en détail :
+
+Étape 1 — Prétraitement et extraction CoNLL-U
+	* Lecture des fichiers train, dev et test d'UD_Arabic-PADT en ne conservant que les lignes de tokens syntaxiques (identifiant entier, en excluant les lignes d'intervalle multi-mots comme 4-5).
+	* Dé-diacritisation et normalisation homogène des formes de surface d'entrée (tokens_norm), tout en conservant la forme vocalisée des lemmes de référence (lemmas).
+
+Étape 2 — Analyse morphologique hors contexte (L_mor)
+	* Interrogation d'un analyseur morphologique (CAMeL Tools en priorité, ou cache d'AlKhalil Morpho Sys 2) pour obtenir la liste des lemmes candidats morphologiquement compatibles avec chaque mot.
+	* Construction de lmor.json à partir des candidats de l'analyseur et des paires (mot, lemme) observées dans train.jsonl uniquement (zéro fuite depuis test.jsonl).
+
+Étape 3 — Vocabulaires et alignement des espaces
+	* Création des vocabulaires d'entrée ($V_m$) et de sortie ($V_l$) avec tokens spéciaux (<PAD>, <UNK>) et correspondance exacte entre les lemmes vocalisés de V_l et les sorties de l'analyseur.
+
+Étape 4 — Préparation des lots PyTorch et gestion des cas limites
+	* Génération des tenseurs (B, T) d'identifiants de mots, de lemmes cibles et du masque booléen candidate_mask de forme (B, T, |V_l|).
+	* Application d'un repli neutre (mask = True sur toute la ligne) si un mot n'a aucun candidat dans L_mor ou correspond à <PAD>, afin d'éviter toute valeur NaN lors du Softmax ou de la perte (CrossEntropyLoss avec ignore_index).
+
+Étape 5 — Modélisation, entraînement et comparaison
+	* BiLSTM Baseline : couche d'embedding (128), BiLSTM bidirectionnel (128 $\times$ 2 = 256), dropout, couche linéaire vers |V_l| et Softmax sur tout le vocabulaire.
+	* BiLSTM Filtré : même encodeur jusqu'aux logits, puis masquage des lemmes hors L_mor à $-\infty$ (masked_fill) avant le Softmax, concentrant la probabilité sur les candidats valides.Entraînement sur train avec validation sur dev (batch size 32, 10 époques, gradient clipping), suivi de l'évaluation sur test (et/ou NEMLAR si disponible) : exactitude globale, taux d'erreur, score sur les mots ambigus et vitesse en mots/seconde.
+
+Étape 6 — Inférence en ligne de commande (predict.py)
+	* Chargement du meilleur checkpoint, normalisation d'une phrase arabe saisie par l'utilisateur, construction dynamique du masque via L_mor et affichage du lemme prédit avec sa probabilité pour chaque mot.
+
+Ce qu'il faut retenir pour ta présentation et ton binôme :
+	* Le cœur de la valeur ajoutée : le filtrage morphologique agit comme une contrainte linguistique avant le Softmax, réduisant l'ambiguïté sur l'arabe non vocalisé sans modifier la logique séquentielle du BiLSTM.   
+	* L'équilibre ingénierie / rigueur : comparer systématiquement BiLSTM Baseline et BiLSTM Filtré sur la précision et la vitesse d'exécution (mots/s) permet de justifier le gain du filtre face au coût d'analyse morphologique.
+
+
+#### Pourquoi utiliser deux datasets (un pour entraîner/valider + un second pour le test final) ? :
+
+C'est une **très bonne idée du professeur**, et très classique en TALN / Deep Learning pour prouver que le modèle généralise vraiment et n'a pas simplement « appris par cœur » le style d'un seul corpus.
+
+Voici comment comprendre cette double étape et l'intégrer proprement dans votre projet :
+
+=> 1. Utiliser deux datasets :
+* **Dataset A (Entraînement + Validation + Test interne) :** sert à construire les vocabulaires/lexique d'entraînement, entraîner le **BiLSTM Baseline** et le **BiLSTM Filtré**, régler les hyperparamètres et vérifier que l'apprentissage converge bien (par exemple **UD_Arabic-PADT**, découpé en `train`, `dev`, `test`).
+* **Dataset B (Test externe indépendant, « en fin par lui ») :** sert à tester le modèle entraîné sur des données **jamais vues** et potentiellement d'un autre style/domaine (par exemple **NEMLAR**, **Alkhalil Corpus**, ou un autre corpus annoté fourni par le professeur). Si le **BiLSTM Filtré** garde une nette avance sur ce second dataset, cela valide solidement votre approche.
+
+=> 2. Points de vigilance pour ne pas fausser l'évaluation sur le 2e dataset
+
+* **Zéro fuite de données (data leakage) :** le lexique de filtrage $L_{mor}$ et les vocabulaires ($V_m$, $V_l$) doivent rester construits à partir du **Dataset A (`train`)** (et/ou de l'analyseur morphologique hors contexte), sans inclure les mots/lemmes du Dataset B.
+* **Alignement des lemmes et de la normalisation :** vérifier que la forme des lemmes cibles du Dataset B correspond bien au même format/vocalisation que `vocab_lemmas.json` (sinon, un bon lemme pourrait être compté comme faux uniquement à cause d'une différence d'écriture/vocalisation).
+* **Mesure du taux de mots inconnus (OOV / fallback) :** sur un second corpus, il y aura souvent plus de mots absents de $V_m$ ou sans candidat dans $L_{mor}$ ; suivre le taux de *fallback* explique clairement les variations d'exactitude entre le test interne et le test externe.
+
+=> 3. Comment l'adapter dans votre architecture et `PROGRESS.md`
+
+* **Données & prétraitement :** ajouter un second jeu de données traité dans `data/processed/` (par exemple `data/processed/external_test.jsonl`) en réutilisant le même pipeline de normalisation/extraction.
+* **Évaluation (`src/evaluate.py`) :** calculer les métriques (exactitude, taux d'erreur, mots ambigus, vitesse en mots/s, taux de *fallback*) **séparément** sur :
+1. Le **test du Dataset A** (`test.jsonl`),
+2. Le **test final sur le Dataset B** (`external_test.jsonl`).
+
+
+* **Suivi (`PROGRESS.md`) :** ajouter une ligne ou colonne dédiée au « Test final (Dataset 2) » dans le tableau des résultats expérimentaux pour garder une trace claire des deux évaluations.
+  
