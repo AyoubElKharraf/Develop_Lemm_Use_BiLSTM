@@ -21,8 +21,7 @@ Projet réalisé dans le cadre du module **Application de l'apprentissage profon
 ### L'ambiguïté morphologique de l'arabe
 En arabe standard moderne non vocalisé (absence des signes diacritiques / *tashkeel*), un même mot de surface peut correspondre à plusieurs lemmes et catégories grammaticales selon son contexte syntaxique (en moyenne **~4.7 lemmes candidats** par mot, pour **22.48 %** d'ambiguïté morphologique).
 
-### Limite du BiLSTM Baseline vs Apport du BiLSTM Filtré
-- **BiLSTM Baseline :** prédit un lemme sur l'ensemble du vocabulaire de sortie $V_l$ (plus de 41 000 lemmes). Le réseau peut attribuer de la probabilité à des lemmes morphologiquement impossibles pour le mot d'entrée.
+### Limite du BiLSTM Filtré
 - **BiLSTM Filtré (Logit Masking) :** couple le réseau contextuel avec un **lexique morphologique hors contexte** $L_{mor}$ (issu d'AlKhalil Morpho Sys / CAMeL Tools). Pour chaque mot $w_t$, un masque binaire $M_t \in \{0, 1\}^{|V_l|}$ force à $-\infty$ (en pratique `-1e9`) les logits des lemmes incompatibles **avant** le Softmax :
 
 $$s'_{t,j} = \begin{cases} s_{t,j} & \text{si } M_{t,j} = 1 \text{ (lemme candidat dans } L_{mor}\text{)} \\ -10^9 & \text{si } M_{t,j} = 0 \text{ (lemme exclu)} \end{cases}$$
@@ -30,7 +29,6 @@ $$s'_{t,j} = \begin{cases} s_{t,j} & \text{si } M_{t,j} = 1 \text{ (lemme candid
 La probabilité des candidats hors lexique devient strictement nulle ($\lim_{x \to -\infty} e^x = 0$), concentrant toute la masse probabiliste sur les lemmes morphologiquement valides.
 
 > **Résultats de référence (Belayachi & Mazroui, 2026) :**
-> - **BiLSTM Baseline :** `80.76 %` d'exactitude (`19.24 %` d'erreur)
 > - **BiLSTM Filtré :** `89.06 %` d'exactitude (`10.94 %` d'erreur, soit **-8.30 points d'erreur**)
 
 ---
