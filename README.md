@@ -4,7 +4,7 @@ Dépôt du projet de **Master M2I** (Faculté des Sciences d'Oujda — UMP, modu
 
 **Réalisé par :** **Ayoub** (Lot 1 : Données, Morphologie & Inférence) & **Samir** (Lot 2 : Modèles BiLSTM, Dataset PyTorch, Entraînement & Évaluation).
 
-L'objectif est de comparer un **BiLSTM Baseline** (prédiction sur tout le vocabulaire des lemmes $V_l$) et un **BiLSTM Filtré** (masquage des logits hors lexique morphologique $L_{mor}$ à `-1e9` avant Softmax) sur l'arabe standard moderne non vocalisé.
+L'objectif est de développer et évaluer un **BiLSTM Filtré** (masquage des logits hors lexique morphologique $L_{mor}$ à `-1e9` avant Softmax) sur l'arabe standard moderne non vocalisé : entraînement sur **UD_Arabic-PADT** (Dataset A) et test externe indépendant sur **NEMLAR / Alkhalil** (Dataset B).
 
 ---
 
@@ -40,10 +40,8 @@ Projet/
 ```mermaid
 flowchart LR
     D1["Dataset A : UD_Arabic-PADT"] --> P["Prétraitement & Lexique L_mor\n(Lemm_BiLSTM/src/data_pipeline & morphology)"]
-    P --> M1["BiLSTM Baseline"]
     P --> M2["BiLSTM Filtré (-1e9 avant Softmax)"]
-    M1 --> E["Évaluation Comparative\n(Dataset A test + Dataset B externe)"]
-    M2 --> E
+    M2 --> E["Évaluation (Dataset A test + Dataset B externe)"]
 ```
 
 ---

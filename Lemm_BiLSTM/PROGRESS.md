@@ -33,16 +33,15 @@
 
 ### Étape 1.4 : Tests Lot 1 & Inférence CLI
 - [ ] `tests/test_data_and_mask.py` — Tests unitaires normalisation arabe, filtrage MWT CoNLL-U et non-fuite de `lmor.json`.
-- [ ] `src/engine/predict.py` — Inférence CLI (`--text "..." --model [baseline|filtered]`) affichant `(mot, lemme vocalisé, probabilité)`.
+- [ ] `src/engine/predict.py` — Inférence CLI (`--text "..."`) affichant `(mot, lemme vocalisé, probabilité)`.
 
 ---
 
 ## 3. Checklist Lot 2 — Samir (Modèles, Dataset PyTorch, Entraînement & Évaluation)
 
-### Étape 2.1 : Architectures Neuronales (`src/models/`)
-- [ ] `src/models/__init__.py` — Exporte `BiLSTMBaseline` et `BiLSTMFiltered`.
-- [ ] `src/models/bilstm_baseline.py` — `Embedding(128) -> BiLSTM(128x2=256) -> Dropout(0.3) -> Linear(|V_l|)`.
-- [ ] `src/models/bilstm_filtered.py` — Même encodeur + **Logit Masking** (`logits.masked_fill(~candidate_mask, -1e9)`) avant Softmax.
+### Étape 2.1 : Architecture Neuronale (`src/models/`)
+- [ ] `src/models/__init__.py` — Exporte `BiLSTMFiltered`.
+- [ ] `src/models/bilstm_filtered.py` — `Embedding(128) -> BiLSTM(128x2=256) -> Dropout(0.3) -> Linear(|V_l|)` + **Logit Masking** (`logits.masked_fill(~candidate_mask, -1e9)`) avant Softmax.
 
 ### Étape 2.2 : Dataset & Masque 3D (`src/data_pipeline/`)
 - [ ] `src/data_pipeline/dataset.py` — `LemmaDataset` + `pad_collate_fn` produisant `(B, T)` et `candidate_mask` `(B, T, |V_l|)` avec **repli anti-NaN** (`mask = True` si 0 candidat ou `<PAD>`).
@@ -52,8 +51,8 @@
 
 ### Étape 2.4 : Entraînement & Benchmark (`src/engine/`)
 - [ ] `src/engine/__init__.py`
-- [ ] `src/engine/train.py` — Boucle d'entraînement (`--model baseline|filtered`, Adam `lr=0.001`, `CrossEntropyLoss(ignore_index=0)`, gradient clipping `1.0`, checkpoints dans `checkpoints/`).
-- [ ] `src/engine/evaluate.py` — Évaluation comparative sur **Dataset A** (`test.jsonl`) et **Dataset B** (`external_test.jsonl`), export dans `reports/eval_summary.json`.
+- [ ] `src/engine/train.py` — Boucle d'entraînement du **BiLSTM Filtré** (Adam `lr=0.001`, `CrossEntropyLoss(ignore_index=0)`, gradient clipping `1.0`, checkpoint `checkpoints/bilstm_filtered.pt`).
+- [ ] `src/engine/evaluate.py` — Évaluation du **BiLSTM Filtré** sur **Dataset A** (`test.jsonl`) et **Dataset B** (`external_test.jsonl`), export dans `reports/eval_summary.json`.
 
 ---
 
@@ -63,16 +62,13 @@
 - [ ] `pytest tests/test_models.py -v` passe à 100 %
 - [ ] Données générées (`train.jsonl`, `dev.jsonl`, `test.jsonl`, `external_test.jsonl`)
 - [ ] Artefacts générés (`vocab_words.json`, `vocab_lemmas.json`, `lmor.json`)
-- [ ] Entraînement `baseline` terminé -> `checkpoints/bilstm_baseline.pt`
-- [ ] Entraînement `filtered` terminé -> `checkpoints/bilstm_filtered.pt`
-- [ ] Évaluation comparative exécutée -> `reports/eval_summary.json`
+- [ ] Entraînement terminé -> `checkpoints/bilstm_filtered.pt`
+- [ ] Évaluation exécutée -> `reports/eval_summary.json`
 
 ### Tableau des résultats (à remplir après `evaluate.py`)
 | Modèle | Dataset | Exactitude (%) | Taux d'erreur (%) | Exactitude Mots Ambigus (%) | Vitesse (mots/s) | Taux Fallback OOV (%) |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **BiLSTM Baseline** | Dataset A (`UD_Arabic-PADT`) | - | - | - | - | - |
 | **BiLSTM Filtré** | Dataset A (`UD_Arabic-PADT`) | - | - | - | - | - |
-| **BiLSTM Baseline** | Dataset B (`NEMLAR / Alkhalil`) | - | - | - | - | - |
 | **BiLSTM Filtré** | Dataset B (`NEMLAR / Alkhalil`) | - | - | - | - | - |
 
 ---
@@ -83,7 +79,7 @@
 - **État actuel :** Le squelette complet `Lemm_BiLSTM/` est en place avec `config.yaml`, `requirements.txt`, un `README.md` principal (avec diagrammes Mermaid et répartition en binôme) et un `README.md` guide dans chaque sous-dossier. Aucun code `.py` n'est encore écrit volontairement pour avancer étape par étape.
 - **Prochaine action exacte :**
   - **Pour Ayoub (Lot 1) :** commencer par l'Étape 1.1 (`src/core/config.py` puis `src/core/arabic_utils.py`).
-  - **Pour Samir (Lot 2) :** commencer par l'Étape 2.1 (`src/models/bilstm_baseline.py` puis `src/models/bilstm_filtered.py`).
+  - **Pour Samir (Lot 2) :** commencer par l'Étape 2.1 (`src/models/bilstm_filtered.py`).
 - **Règles impératives pour l'agent qui reprend le travail :**
   1. Lire le `README.md` du sous-dossier concerné avant de coder un fichier.
   2. Respecter les contrats de `config.yaml` (`embed_dim=128`, `hidden_dim=128`, `PAD=0`, `UNK=1`).

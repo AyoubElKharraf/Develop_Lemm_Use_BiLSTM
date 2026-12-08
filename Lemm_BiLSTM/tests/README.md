@@ -8,6 +8,6 @@ Ce dossier contient les tests `pytest` pour valider chaque brique avant de lance
    - Vérifier que `parse_conllu_file()` ignore bien les lignes d'intervalle multi-mots (`4-5`) et conserve les lemmes vocalisés.
    - Vérifier qu'il n'y a aucune fuite de test dans `lmor.json`.
 2. **`test_models.py`** *(Responsable : Samir — Lot 2)* :
-   - Vérifier les dimensions de sortie `(B, T, |V_l|)` de `BiLSTMBaseline` et `BiLSTMFiltered`.
+   - Vérifier les dimensions de sortie `(B, T, |V_l|)` de `BiLSTMFiltered`.
    - Vérifier qu'après masquage et Softmax, la probabilité de tout lemme hors masque (`mask == False`) est strictement `0.0`.
    - Vérifier l'absence de `NaN` lorsqu'un mot n'a aucun candidat (repli neutre `mask = True`) et que la rétropropagation (`loss.backward()`) fonctionne sans erreur.

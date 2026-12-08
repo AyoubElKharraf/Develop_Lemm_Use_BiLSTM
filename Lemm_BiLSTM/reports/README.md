@@ -1,6 +1,6 @@
 # `reports/` — Rapports & Résultats Comparatifs
 
-Ce dossier reçoit les résultats quantitatifs produits par `src/engine/evaluate.py` pour comparer le **BiLSTM Baseline** et le **BiLSTM Filtré**.
+Ce dossier reçoit les résultats quantitatifs produits par `src/engine/evaluate.py` pour le **BiLSTM Filtré**.
 
 ## Fichier à générer ici
 - **`eval_summary.json`** : doit contenir les métriques mesurées séparément sur le **Dataset A** (`test.jsonl`) et le **Dataset B** (`external_test.jsonl`) :
