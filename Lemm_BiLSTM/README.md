@@ -1,6 +1,6 @@
 ﻿# Lemmatiseur Arabe par BiLSTM avec Couche de Filtrage Morphologique
 
-Projet réalisé dans le cadre du module **Application de l'apprentissage profond au Traitement Automatique du Langage Naturel (NLP)** — **Master M2I** (Faculté des Sciences d'Oujda, Université Mohammed Premier — Pr. Azzeddine Mazroui), basé sur les travaux de **Belayachi & Mazroui (2026)**.
+Projet réalisé dans le cadre du module **Application de l'apprentissage profond au Traitement Automatique du Langage Naturel (NLP)** — **Master M2I** (Faculté des Sciences d'Oujda, Université Mohammed Premier).
 
 ---
 
