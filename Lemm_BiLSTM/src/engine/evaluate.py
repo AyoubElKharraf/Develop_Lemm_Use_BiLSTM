@@ -1,0 +1,229 @@
+"""Évaluation du BiLSTM filtré sur Dataset A (test.jsonl) et Dataset B (external_test.jsonl)."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import time
+from functools import partial
+from pathlib import Path
+from typing import Any
+
+import torch
+from torch.utils.data import DataLoader
+
+from src.core.config import ProjectConfig, load_config, resolve_device
+from src.data_pipeline.dataset import LemmaDataset, pad_collate_fn
+from src.models import BiLSTMFiltered
+
+
+def _load_vocab_sizes(cfg: ProjectConfig) -> tuple[int, int]:
+    vocab_words_path = cfg.paths.artifacts_dir / "vocab_words.json"
+    vocab_lemmas_path = cfg.paths.artifacts_dir / "vocab_lemmas.json"
+    for path in (vocab_words_path, vocab_lemmas_path):
+        if not path.is_file():
+            raise FileNotFoundError(
+                f"Artefact manquant : {path}. Exécutez d'abord `python -m src.morphology.vocab_lexicon`."
+            )
+
+    vocab_words = json.loads(vocab_words_path.read_text(encoding="utf-8"))
+    vocab_lemmas = json.loads(vocab_lemmas_path.read_text(encoding="utf-8"))
+    return len(vocab_words["id2token"]), len(vocab_lemmas["id2token"])
+
+
+def _build_token_property_masks(
+    dataset: LemmaDataset,
+    start_idx: int,
+    batch_size: int,
+    max_len: int,
+    device: torch.device,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """Construit les masques (B, T) des tokens ambigus (>1 candidat) et OOV (0 candidat)."""
+    ambiguous_mask = torch.zeros((batch_size, max_len), dtype=torch.bool, device=device)
+    fallback_mask = torch.zeros((batch_size, max_len), dtype=torch.bool, device=device)
+
+    for i in range(batch_size):
+        tokens_norm = dataset.records[start_idx + i]["tokens_norm"][: dataset.max_seq_len]
+        for pos, tok_norm in enumerate(tokens_norm):
+            candidates = dataset.lmor.get(tok_norm, [])
+            valid_ids = [cid for cid in candidates if 0 <= cid < dataset.vocab_lemmas_size]
+            if not valid_ids:
+                fallback_mask[i, pos] = True
+            elif len(valid_ids) > 1:
+                ambiguous_mask[i, pos] = True
+
+    return ambiguous_mask, fallback_mask
+
+
+def evaluate_split(
+    model: BiLSTMFiltered,
+    split_filename: str,
+    cfg: ProjectConfig,
+    device: torch.device,
+) -> dict[str, float | int | str]:
+    """Évalue un split JSONL et retourne ses métriques d'exactitude, ambiguïté, repli et débit."""
+    dataset = LemmaDataset.from_config(split_filename, cfg, pad_to_max_len=False)
+    collate = partial(pad_collate_fn, pad_id=cfg.data.pad_token_id)
+    loader = DataLoader(
+        dataset,
+        batch_size=cfg.training.batch_size,
+        shuffle=False,
+        collate_fn=collate,
+    )
+
+    model.eval()
+    total_tokens = 0
+    correct_tokens = 0
+    ambiguous_tokens = 0
+    ambiguous_correct = 0
+    fallback_tokens = 0
+    inference_elapsed = 0.0
+
+    offset = 0
+    with torch.no_grad():
+        for batch in loader:
+            word_ids = batch["word_ids"].to(device)
+            lemma_ids = batch["lemma_ids"].to(device)
+            candidate_mask = batch["candidate_mask"].to(device)
+            attention_mask = batch["attention_mask"].to(device)
+            seq_lens = batch["seq_lens"]
+
+            bsz, seq_len = word_ids.shape
+            ambiguous_mask, fallback_mask = _build_token_property_masks(
+                dataset, offset, bsz, seq_len, device
+            )
+            offset += bsz
+
+            if device.type == "cuda":
+                torch.cuda.synchronize(device)
+            t_start = time.perf_counter()
+            logits = model(word_ids, candidate_mask, lengths=seq_lens)
+            preds = logits.argmax(dim=-1)
+            if device.type == "cuda":
+                torch.cuda.synchronize(device)
+            inference_elapsed += time.perf_counter() - t_start
+
+            is_correct = (preds == lemma_ids) & attention_mask
+            total_tokens += int(attention_mask.sum().item())
+            correct_tokens += int(is_correct.sum().item())
+
+            amb_valid = ambiguous_mask & attention_mask
+            ambiguous_tokens += int(amb_valid.sum().item())
+            ambiguous_correct += int((is_correct & amb_valid).sum().item())
+
+            fb_valid = fallback_mask & attention_mask
+            fallback_tokens += int(fb_valid.sum().item())
+
+    accuracy = (100.0 * correct_tokens / total_tokens) if total_tokens else 0.0
+    error_rate = (100.0 - accuracy) if total_tokens else 0.0
+    ambiguous_accuracy = (
+        (100.0 * ambiguous_correct / ambiguous_tokens) if ambiguous_tokens else 0.0
+    )
+    fallback_rate = (100.0 * fallback_tokens / total_tokens) if total_tokens else 0.0
+    tokens_per_sec = (total_tokens / inference_elapsed) if inference_elapsed > 0 else 0.0
+
+    return {
+        "split": split_filename,
+        "sentences": len(dataset),
+        "total_tokens": total_tokens,
+        "correct_tokens": correct_tokens,
+        "accuracy": round(accuracy, 2),
+        "error_rate": round(error_rate, 2),
+        "ambiguous_tokens": ambiguous_tokens,
+        "ambiguous_correct": ambiguous_correct,
+        "ambiguous_accuracy": round(ambiguous_accuracy, 2),
+        "fallback_tokens": fallback_tokens,
+        "fallback_rate": round(fallback_rate, 2),
+        "elapsed_sec": round(inference_elapsed, 4),
+        "tokens_per_sec": round(tokens_per_sec, 2),
+        "words_per_sec": round(tokens_per_sec, 2),
+    }
+
+
+def evaluate_all(
+    cfg: ProjectConfig | None = None,
+    *,
+    checkpoint_path: str | Path | None = None,
+    output_path: str | Path | None = None,
+) -> dict[str, Any]:
+    """Charge le checkpoint bilstm_filtered.pt, évalue Test A et Dataset B, et écrit eval_summary.json."""
+    config = cfg or load_config()
+    device = torch.device(resolve_device(config.training.device))
+
+    ckpt_path = (
+        Path(checkpoint_path)
+        if checkpoint_path is not None
+        else config.paths.checkpoints_dir / "bilstm_filtered.pt"
+    )
+    if not ckpt_path.is_file():
+        raise FileNotFoundError(
+            f"Checkpoint introuvable : {ckpt_path}. Entraînez d'abord le modèle (`python -m src.engine.train`)."
+        )
+
+    vocab_words_size, vocab_lemmas_size = _load_vocab_sizes(config)
+    state = torch.load(ckpt_path, map_location=device)
+    model_state = state.get("model_state_dict", state) if isinstance(state, dict) else state
+    ckpt_model_cfg = state.get("model_config", {}) if isinstance(state, dict) else {}
+
+    model = BiLSTMFiltered(
+        vocab_words_size=vocab_words_size,
+        vocab_lemmas_size=vocab_lemmas_size,
+        embed_dim=int(ckpt_model_cfg.get("embed_dim", config.model.embed_dim)),
+        hidden_dim=int(ckpt_model_cfg.get("hidden_dim", config.model.hidden_dim)),
+        dropout=float(ckpt_model_cfg.get("dropout", config.model.dropout)),
+        padding_idx=config.data.pad_token_id,
+        bidirectional=bool(ckpt_model_cfg.get("bidirectional", config.model.bidirectional)),
+    ).to(device)
+    model.load_state_dict(model_state)
+    model.eval()
+
+    dataset_a_metrics = evaluate_split(model, "test.jsonl", config, device)
+    dataset_b_metrics = evaluate_split(model, "external_test.jsonl", config, device)
+
+    summary: dict[str, Any] = {
+        "model": "BiLSTMFiltered",
+        "checkpoint": str(ckpt_path),
+        "device": str(device),
+        "vocab_words_size": vocab_words_size,
+        "vocab_lemmas_size": vocab_lemmas_size,
+        "dataset_a_test": dataset_a_metrics,
+        "dataset_b_external_test": dataset_b_metrics,
+    }
+
+    report_path = (
+        Path(output_path)
+        if output_path is not None
+        else config.paths.reports_dir / "eval_summary.json"
+    )
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    report_path.write_text(
+        json.dumps(summary, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+
+    for label, metrics in (
+        ("Dataset A (test.jsonl)", dataset_a_metrics),
+        ("Dataset B (external_test.jsonl)", dataset_b_metrics),
+    ):
+        print(
+            f"[evaluate] {label} | acc={metrics['accuracy']:.2f}% | "
+            f"err={metrics['error_rate']:.2f}% | amb_acc={metrics['ambiguous_accuracy']:.2f}% | "
+            f"fallback={metrics['fallback_rate']:.2f}% | speed={metrics['tokens_per_sec']:.1f} mots/s"
+        )
+    print(f"[evaluate] Résumé sauvegardé -> {report_path}")
+    return summary
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Évaluation multi-corpus du BiLSTM Filtré")
+    parser.add_argument("--config", type=str, default=None, help="Chemin vers config.yaml")
+    parser.add_argument("--checkpoint", type=str, default=None, help="Chemin vers bilstm_filtered.pt")
+    parser.add_argument("--output", type=str, default=None, help="Chemin vers eval_summary.json")
+    args = parser.parse_args()
+
+    cfg = load_config(args.config)
+    evaluate_all(cfg, checkpoint_path=args.checkpoint, output_path=args.output)
+
+
+if __name__ == "__main__":
+    main()
