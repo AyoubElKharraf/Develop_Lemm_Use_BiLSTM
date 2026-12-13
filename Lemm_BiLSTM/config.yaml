@@ -1,5 +1,5 @@
 # Configuration du projet BiLSTM Filtré
-# Conforme aux spécifications du cours de Master M2I (Pr. A. Mazroui)
+# Réalisé par Ayoub & Samir — Master M2I
 
 model:
   embed_dim: 128

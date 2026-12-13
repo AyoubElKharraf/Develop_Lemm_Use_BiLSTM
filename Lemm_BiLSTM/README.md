@@ -1,6 +1,6 @@
-﻿# Lemmatiseur Arabe par BiLSTM avec Couche de Filtrage Morphologique
+# Lemmatiseur Arabe par BiLSTM avec Couche de Filtrage Morphologique
 
-Projet réalisé dans le cadre du module **Application de l'apprentissage profond au Traitement Automatique du Langage Naturel (NLP)** — **Master M2I** (Faculté des Sciences d'Oujda, Université Mohammed Premier).
+Projet réalisé par **Ayoub & Samir** dans le cadre du module **Application de l'apprentissage profond au Traitement Automatique du Langage Naturel (NLP)** — **Master M2I**.
 
 ---
 
@@ -28,7 +28,7 @@ $$s'_{t,j} = \begin{cases} s_{t,j} & \text{si } M_{t,j} = 1 \text{ (lemme candid
 
 La probabilité des candidats hors lexique devient strictement nulle ($\lim_{x \to -\infty} e^x = 0$), concentrant toute la masse probabiliste sur les lemmes morphologiquement valides.
 
-> **Résultats de référence (Belayachi & Mazroui, 2026) :**
+> **Objectif de référence :**
 > - **BiLSTM Filtré :** `89.06 %` d'exactitude (`10.94 %` d'erreur, soit **-8.30 points d'erreur**)
 
 ---
@@ -172,7 +172,7 @@ Chaque sous-dossier contient son propre `README.md` détaillant les fichiers, fo
 | Ordre | Sous-dossier | Fichiers à créer | Objectif pédagogique |
 | :---: | :--- | :--- | :--- |
 | **1** | `src/models/` | `__init__.py`, `bilstm_filtered.py` | Implémenter le **BiLSTM Filtré** avec **Logit Masking** (`-1e9` avant Softmax). |
-| **2** | `src/data_pipeline/` | `dataset.py` | Gérer le batching (`LemmaDataset`, `pad_collate_fn`), le masque 3D `(B, T, \|V_l\|)` et le repli anti-NaN. |
+| **2** | `src/data_pipeline/` | `dataset.py` *(repris par Ayoub)* | Gérer le batching (`LemmaDataset`, `pad_collate_fn`), le masque 3D `(B, T, \|V_l\|)` et le repli anti-NaN. |
 | **3** | `tests/` | `test_models.py` | Vérifier les shapes, les gradients, les probas nulles hors masque et l'anti-NaN. |
 | **4** | `src/engine/` | `train.py` | Écrire la boucle d'entraînement (Adam, `CrossEntropyLoss(ignore_index=0)`, gradient clipping, checkpoints). |
 | **5** | `src/engine/` | `evaluate.py` | Évaluer le BiLSTM Filtré sur Dataset A (`test`) et Dataset B (`external_test`) et exporter `eval_summary.json`. |
@@ -221,6 +221,6 @@ python -m src.engine.predict --text "ذهب الطالب إلى المدرسة"
 ---
 
 ## 8. Références & Suivi
+- **Auteurs :** **Ayoub** & **Samir**
 - **Suivi d'avancement :** consulter [PROGRESS.md](PROGRESS.md) pour l'état des jalons et la passation entre binômes.
 - **Documentation de référence :** consulter `../docs/Article.md` et `../docs/Vue_Global.txt`.
-- **Référence académique :** Belayachi, N., & Mazroui, A. (2026) — *Désambiguïsation des textes arabes par BiLSTM filtré*, Laboratoire Oujda-NLP, UMP.

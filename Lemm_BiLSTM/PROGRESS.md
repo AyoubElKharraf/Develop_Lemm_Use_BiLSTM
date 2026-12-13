@@ -16,24 +16,25 @@
 ## 2. Checklist Lot 1 — Ayoub (Données, Morphologie & Inférence)
 
 ### Étape 1.1 : Configuration & Normalisation (`src/core/`)
-- [ ] `src/core/__init__.py`
-- [ ] `src/core/config.py` — Chargement validé de `config.yaml` (`@dataclass`), création des dossiers, fixation des seeds (`seed=42`), fallback `cuda -> cpu`.
-- [ ] `src/core/arabic_utils.py` — `remove_tashkeel()` et `normalize_arabic()` (unification Alifs `أ إ آ -> ا`, suppression diacritiques & tatweel).
+- [x] `src/core/__init__.py`
+- [x] `src/core/config.py` — Chargement validé de `config.yaml` (`@dataclass`), création des dossiers, fixation des seeds (`seed=42`), fallback `cuda -> cpu`.
+- [x] `src/core/arabic_utils.py` — `remove_tashkeel()` et `normalize_arabic()` (unification Alifs `أ إ آ -> ا`, suppression diacritiques & tatweel).
 
 ### Étape 1.2 : Acquisition & Prétraitement (`src/data_pipeline/`)
-- [ ] `src/data_pipeline/__init__.py`
-- [ ] `src/data_pipeline/download_data.py` — Copie/vérification de `UD_Arabic-PADT-master` (`../Dataset/UD_Arabic-PADT-master/`) vers `data/raw/`.
-- [ ] `src/data_pipeline/preprocess.py` — Parsing CoNLL-U avec **filtrage strict des MWT (`4-5`)** -> `data/processed/{train,dev,test}.jsonl` (`tokens_norm` + `lemmas` vocalisés).
-- [ ] Adaptation Dataset B dans `preprocess.py` -> `data/processed/external_test.jsonl` (depuis `../Dataset/Nemlar/` ou `../Dataset/AlkhalilCorpusLemmas/`).
+- [x] `src/data_pipeline/__init__.py`
+- [x] `src/data_pipeline/download_data.py` — Copie/vérification de `UD_Arabic-PADT-master` (`../Dataset/UD_Arabic-PADT-master/`) vers `data/raw/`.
+- [x] `src/data_pipeline/preprocess.py` — Parsing CoNLL-U avec **filtrage strict des MWT (`4-5`)** -> `data/processed/{train,dev,test}.jsonl` (`tokens_norm` + `lemmas` vocalisés).
+- [x] Adaptation Dataset B dans `preprocess.py` -> `data/processed/external_test.jsonl` (depuis `../Dataset/Nemlar/` ou `../Dataset/AlkhalilCorpusLemmas/`).
 
 ### Étape 1.3 : Morphologie & Lexique (`src/morphology/`)
-- [ ] `src/morphology/__init__.py`
-- [ ] `src/morphology/morph_analyzer.py` — `BaseMorphAnalyzer` + interface CAMeL Tools / cache AlKhalil / fallback `train`.
-- [ ] `src/morphology/vocab_lexicon.py` — Génération de `artifacts/vocab_words.json` ($V_m$), `vocab_lemmas.json` ($V_l$) et `lmor.json` ($L_{mor}$) depuis **`train.jsonl` uniquement** (zéro fuite).
+- [x] `src/morphology/__init__.py`
+- [x] `src/morphology/morph_analyzer.py` — `BaseMorphAnalyzer` + interface CAMeL Tools / cache AlKhalil / fallback `train`.
+- [x] `src/morphology/vocab_lexicon.py` — Génération de `artifacts/vocab_words.json` ($V_m$), `vocab_lemmas.json` ($V_l$) et `lmor.json` ($L_{mor}$) depuis **`train.jsonl` uniquement** (zéro fuite).
 
 ### Étape 1.4 : Tests Lot 1 & Inférence CLI
-- [ ] `tests/test_data_and_mask.py` — Tests unitaires normalisation arabe, filtrage MWT CoNLL-U et non-fuite de `lmor.json`.
-- [ ] `src/engine/predict.py` — Inférence CLI (`--text "..."`) affichant `(mot, lemme vocalisé, probabilité)`.
+- [x] `tests/conftest.py` — Ajout de `Lemm_BiLSTM/` au `PYTHONPATH` pour `pytest`.
+- [x] `tests/test_data_and_mask.py` — Tests unitaires normalisation arabe, filtrage MWT CoNLL-U, non-fuite de `lmor.json` et masque `LemmaDataset` anti-`NaN`.
+- [x] `src/engine/predict.py` — Inférence CLI (`--text "..."`) affichant `(mot, lemme vocalisé, probabilité)`.
 
 ---
 
@@ -43,8 +44,8 @@
 - [ ] `src/models/__init__.py` — Exporte `BiLSTMFiltered`.
 - [ ] `src/models/bilstm_filtered.py` — `Embedding(128) -> BiLSTM(128x2=256) -> Dropout(0.3) -> Linear(|V_l|)` + **Logit Masking** (`logits.masked_fill(~candidate_mask, -1e9)`) avant Softmax.
 
-### Étape 2.2 : Dataset & Masque 3D (`src/data_pipeline/`)
-- [ ] `src/data_pipeline/dataset.py` — `LemmaDataset` + `pad_collate_fn` produisant `(B, T)` et `candidate_mask` `(B, T, |V_l|)` avec **repli anti-NaN** (`mask = True` si 0 candidat ou `<PAD>`).
+### Étape 2.2 : Dataset & Masque 3D (`src/data_pipeline/`) *(repris par Ayoub)*
+- [x] `src/data_pipeline/dataset.py` — `LemmaDataset` + `pad_collate_fn` produisant `(B, T)` et `candidate_mask` `(B, T, |V_l|)` avec **repli anti-NaN** (`mask = True` si 0 candidat ou `<PAD>`).
 
 ### Étape 2.3 : Tests Lot 2
 - [ ] `tests/test_models.py` — Vérifier shapes `(B, T, |V_l|)`, gradients (`backward()`), probas strictement nulles hors masque (`0.0`) et absence de `NaN`.
@@ -58,10 +59,10 @@
 
 ## 4. Checklist Jalon 2 — Exécution & Résultats Expérimentaux
 
-- [ ] `pytest tests/test_data_and_mask.py -v` passe à 100 %
+- [x] `pytest tests/test_data_and_mask.py -v` passe à 100 % (5/5 tests)
 - [ ] `pytest tests/test_models.py -v` passe à 100 %
-- [ ] Données générées (`train.jsonl`, `dev.jsonl`, `test.jsonl`, `external_test.jsonl`)
-- [ ] Artefacts générés (`vocab_words.json`, `vocab_lemmas.json`, `lmor.json`)
+- [x] Données générées (`train.jsonl`, `dev.jsonl`, `test.jsonl`, `external_test.jsonl`)
+- [x] Artefacts générés (`vocab_words.json`, `vocab_lemmas.json`, `lmor.json`)
 - [ ] Entraînement terminé -> `checkpoints/bilstm_filtered.pt`
 - [ ] Évaluation exécutée -> `reports/eval_summary.json`
 
@@ -75,11 +76,10 @@
 
 ## 5. Passation Active (Instructions pour la prochaine séance / pour l'Agent)
 
-- **Dernière mise à jour :** 2026-12-07
-- **État actuel :** Le squelette complet `Lemm_BiLSTM/` est en place avec `config.yaml`, `requirements.txt`, un `README.md` principal (avec diagrammes Mermaid et répartition en binôme) et un `README.md` guide dans chaque sous-dossier. Aucun code `.py` n'est encore écrit volontairement pour avancer étape par étape.
+- **Dernière mise à jour :** 2026-12-13
+- **État actuel :** **Lot 1 (Ayoub) + Étape 2.2 (`dataset.py`) terminés et validés** (`pytest tests/test_data_and_mask.py -v` : 5/5 passed). Données `.jsonl` et artefacts (`|V_m|=20 430`, `|V_l|=13 551`, `|L_mor|=20 428`) prêts.
 - **Prochaine action exacte :**
-  - **Pour Ayoub (Lot 1) :** commencer par l'Étape 1.1 (`src/core/config.py` puis `src/core/arabic_utils.py`).
-  - **Pour Samir (Lot 2) :** commencer par l'Étape 2.1 (`src/models/bilstm_filtered.py`).
+  - **Pour Samir (Lot 2) :** implémenter l'Étape 2.1 (`src/models/bilstm_filtered.py`), puis l'Étape 2.3 (`tests/test_models.py`) et l'Étape 2.4 (`src/engine/{train,evaluate}.py`).
 - **Règles impératives pour l'agent qui reprend le travail :**
   1. Lire le `README.md` du sous-dossier concerné avant de coder un fichier.
   2. Respecter les contrats de `config.yaml` (`embed_dim=128`, `hidden_dim=128`, `PAD=0`, `UNK=1`).
