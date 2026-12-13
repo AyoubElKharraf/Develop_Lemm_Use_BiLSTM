@@ -1,6 +1,6 @@
 # Lemmatisation Arabe par BiLSTM avec Couche de Filtrage Morphologique
 
-Dépôt du projet de **Master M2I** (Faculté des Sciences d'Oujda — UMP, module *Application de l'apprentissage profond au NLP*, Pr. Azzeddine Mazroui), basé sur l'approche de **Belayachi & Mazroui (2026)**.
+Dépôt du projet de **Master M2I** (module *Application de l'apprentissage profond au NLP*), portant sur la lemmatisation arabe par **BiLSTM Filtré**.
 
 **Réalisé par :** **Ayoub** (Lot 1 : Données, Morphologie & Inférence) & **Samir** (Lot 2 : Modèles BiLSTM, Dataset PyTorch, Entraînement & Évaluation).
 
@@ -57,3 +57,20 @@ flowchart LR
    - Guide complet & diagrammes : [`Lemm_BiLSTM/README.md`](Lemm_BiLSTM/README.md)
    - Suivi d'avancement & passation : [`Lemm_BiLSTM/PROGRESS.md`](Lemm_BiLSTM/PROGRESS.md)
 3. **Note sur `Dataset/` :** le dossier `Dataset/` est volontairement exclu de Git (taille et licences). `UD_Arabic-PADT` peut être téléchargé automatiquement via `python -m src.data_pipeline.download_data` depuis `Lemm_BiLSTM/`.
+
+### Commandes : 
+>(Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned) ; (& "c:\Users\DELL\Documents\Master\Master_M2I\SEMESTRE 3\Module 4 - Cybersécurité CEH\Projet\llm-jailbreak-detection-benchmark\.venv\Scripts\Activate.ps1")
+
+(.venv)>python -c "import src.core.config; print('config OK')"
+
+(.venv)>python -m pip install --upgrade pip
+
+(.venv)>pip install -r requirements.txt
+
+(.venv)>python -m src.data_pipeline.preprocess --dataset-b nemlar
+
+(.venv)>python -c "import json; lines=[json.loads(l) for l in open('data/processed/test.jsonl', encoding='utf-8')]; assert len(lines)==680 and all(len(x['tokens_norm'])==len(x['lemmas']) and len(x['tokens_norm'])>0 for x in lines); print('test.jsonl OK')"
+
+(.venv)>python -m src.morphology.vocab_lexicon
+
+(.venv)>pytest tests/test_data_and_mask.py -v

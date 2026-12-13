@@ -48,62 +48,27 @@ Pour un projet de lemmatisation arabe par **BiLSTM filtré** dans le cadre de to
 
 #### Vue Global de projet :
 
-                       [Corpus brut : UD_Arabic-PADT (.conllu)]
-                                            │
-                                            ▼  (Étape 1 : Prétraitement & filtrage CoNLL-U)
-             [Séquences nettoyées : tokens_norm + lemmes vocalisés (.jsonl)]
-                                            │
-        ├──────────────────────────────────────────────────────────────────────────┐
-        ▼  (Étape 2 : Analyse morphologique hors contexte)                         ▼  (Étape 3 : Vocabulaires & Lexique)
- [Analyseur : CAMeL Tools / AlKhalil]                                [Construction V_m, V_l & L_mor (train uniquement)]
-        │                                                                            │
-        └────────────────────────────────────────┬───────────────────────────────────┘
-                                                 ▼  (Étape 4 : Dataset PyTorch & Masques)
-                   [Lots (B, T) : word_ids, lemma_ids, candidate_mask + fallback anti-NaN]
-                                                 │
-             ┌───────────────────────────────────┴───────────────────────┐
-             ▼                                                           ▼
-   [BiLSTM Baseline]                                            [BiLSTM Filtré]
-   Embedding (128)                                              Embedding (128)
-   BiLSTM (256)                                                 BiLSTM (256)
-   Linear (|V_l|)                                               Linear (|V_l|)
-             │                                                           │
-             │                                             Masque M_t (-inf hors L_mor)
-             │                                           Softmax (renormalisé sur candidats)
-             ▼                                                           ▼
-         [Entraînement (train/dev) & Évaluation comparative (test / NEMLAR)]
-                                          │
-                                          ▼  (Étape 6 : Inférence CLI)
-           [Phrase arabe brute -> (mot, lemme vocalisé, probabilité)]
+[Dataset A : UD_Arabic-PADT (train / dev / test)]
+        │
+        ▼  (1. Prétraitement CoNLL-U & normalisation)
+[Séquences Dataset A : tokens_norm + lemmes vocalisés]
+        │
+        ├──► Construit V_m, V_l et L_mor (train A + analyseur morphologique uniquement)
+        │
+        ▼  (2. Dataset PyTorch + candidate_mask + repli anti-NaN)
+[BiLSTM Filtré : Embedding (128) -> BiLSTM (256) -> Linear (|V_l|) -> Masque (-inf) -> Softmax]
+        │
+        ▼  (3. Entraînement sur train A + sélection du meilleur modèle sur dev A)
+[Meilleur Checkpoint BiLSTM Filtré]
+        │
+        ├────────────────────────────────────┐
+        ▼                                                 ▼  (4. Prétraitement Dataset B : NEMLAR / Alkhalil)
+[Éval Interne : test A (UD_Arabic-PADT)]       [Éval Finale : test B (NEMLAR / Alkhalil)]
+        │                                                 │
+        └──────────────────┬─────────────────┘
+                           ▼
+         [Rapport comparatif (A vs B) + Inférence CLI (predict.py)]
 
-
-#### Les 6 étapes de l'architecture en détail :
-
-Étape 1 — Prétraitement et extraction CoNLL-U
-	* Lecture des fichiers train, dev et test d'UD_Arabic-PADT en ne conservant que les lignes de tokens syntaxiques (identifiant entier, en excluant les lignes d'intervalle multi-mots comme 4-5).
-	* Dé-diacritisation et normalisation homogène des formes de surface d'entrée (tokens_norm), tout en conservant la forme vocalisée des lemmes de référence (lemmas).
-
-Étape 2 — Analyse morphologique hors contexte (L_mor)
-	* Interrogation d'un analyseur morphologique (CAMeL Tools en priorité, ou cache d'AlKhalil Morpho Sys 2) pour obtenir la liste des lemmes candidats morphologiquement compatibles avec chaque mot.
-	* Construction de lmor.json à partir des candidats de l'analyseur et des paires (mot, lemme) observées dans train.jsonl uniquement (zéro fuite depuis test.jsonl).
-
-Étape 3 — Vocabulaires et alignement des espaces
-	* Création des vocabulaires d'entrée ($V_m$) et de sortie ($V_l$) avec tokens spéciaux (<PAD>, <UNK>) et correspondance exacte entre les lemmes vocalisés de V_l et les sorties de l'analyseur.
-
-Étape 4 — Préparation des lots PyTorch et gestion des cas limites
-	* Génération des tenseurs (B, T) d'identifiants de mots, de lemmes cibles et du masque booléen candidate_mask de forme (B, T, |V_l|).
-	* Application d'un repli neutre (mask = True sur toute la ligne) si un mot n'a aucun candidat dans L_mor ou correspond à <PAD>, afin d'éviter toute valeur NaN lors du Softmax ou de la perte (CrossEntropyLoss avec ignore_index).
-
-Étape 5 — Modélisation, entraînement et comparaison
-	* BiLSTM Baseline : couche d'embedding (128), BiLSTM bidirectionnel (128 $\times$ 2 = 256), dropout, couche linéaire vers |V_l| et Softmax sur tout le vocabulaire.
-	* BiLSTM Filtré : même encodeur jusqu'aux logits, puis masquage des lemmes hors L_mor à $-\infty$ (masked_fill) avant le Softmax, concentrant la probabilité sur les candidats valides.Entraînement sur train avec validation sur dev (batch size 32, 10 époques, gradient clipping), suivi de l'évaluation sur test (et/ou NEMLAR si disponible) : exactitude globale, taux d'erreur, score sur les mots ambigus et vitesse en mots/seconde.
-
-Étape 6 — Inférence en ligne de commande (predict.py)
-	* Chargement du meilleur checkpoint, normalisation d'une phrase arabe saisie par l'utilisateur, construction dynamique du masque via L_mor et affichage du lemme prédit avec sa probabilité pour chaque mot.
-
-Ce qu'il faut retenir pour ta présentation et ton binôme :
-	* Le cœur de la valeur ajoutée : le filtrage morphologique agit comme une contrainte linguistique avant le Softmax, réduisant l'ambiguïté sur l'arabe non vocalisé sans modifier la logique séquentielle du BiLSTM.   
-	* L'équilibre ingénierie / rigueur : comparer systématiquement BiLSTM Baseline et BiLSTM Filtré sur la précision et la vitesse d'exécution (mots/s) permet de justifier le gain du filtre face au coût d'analyse morphologique.
 
 
 #### Pourquoi utiliser deux datasets (un pour entraîner/valider + un second pour le test final) ? :
