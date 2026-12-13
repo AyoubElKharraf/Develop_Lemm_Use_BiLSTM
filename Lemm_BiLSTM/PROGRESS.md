@@ -8,8 +8,8 @@
 ## 1. Vue d'ensemble des Jalons
 
 - [x] **Jalon 0 — Architecture & Squelette :** Structure modulaire `Lemm_BiLSTM/`, `config.yaml`, `README.md` (global + chaque sous-dossier), corpus bruts disponibles dans `../Dataset/`.
-- [ ] **Jalon 1 — Développement étape par étape (Lot 1 & Lot 2 en parallèle)**
-- [ ] **Jalon 2 — Entraînement, Évaluation Multi-Corpus (Dataset A & B) & Rapport final**
+- [x] **Jalon 1 — Développement étape par étape (Lot 1 & Lot 2 en parallèle)**
+- [x] **Jalon 2 — Entraînement, Évaluation Multi-Corpus (Dataset A & B) & Rapport final**
 
 ---
 
@@ -41,45 +41,47 @@
 ## 3. Checklist Lot 2 — Samir (Modèles, Dataset PyTorch, Entraînement & Évaluation)
 
 ### Étape 2.1 : Architecture Neuronale (`src/models/`)
-- [ ] `src/models/__init__.py` — Exporte `BiLSTMFiltered`.
-- [ ] `src/models/bilstm_filtered.py` — `Embedding(128) -> BiLSTM(128x2=256) -> Dropout(0.3) -> Linear(|V_l|)` + **Logit Masking** (`logits.masked_fill(~candidate_mask, -1e9)`) avant Softmax.
+- [x] `src/models/__init__.py` — Exporte `BiLSTMFiltered`.
+- [x] `src/models/bilstm_filtered.py` — `Embedding(128) -> BiLSTM(128x2=256) -> Dropout(0.3) -> Linear(|V_l|)` + **Logit Masking** (`logits.masked_fill(~safe_mask, -1e9)` avec repli neutre anti-`NaN`) avant Softmax.
 
 ### Étape 2.2 : Dataset & Masque 3D (`src/data_pipeline/`) *(repris par Ayoub)*
 - [x] `src/data_pipeline/dataset.py` — `LemmaDataset` + `pad_collate_fn` produisant `(B, T)` et `candidate_mask` `(B, T, |V_l|)` avec **repli anti-NaN** (`mask = True` si 0 candidat ou `<PAD>`).
 
 ### Étape 2.3 : Tests Lot 2
-- [ ] `tests/test_models.py` — Vérifier shapes `(B, T, |V_l|)`, gradients (`backward()`), probas strictement nulles hors masque (`0.0`) et absence de `NaN`.
+- [x] `tests/test_models.py` — Shapes `(B, T, |V_l|)`, gradients (`backward()`), probas strictement nulles hors masque (`0.0`), absence de `NaN`, compatibilité `predict_sentence` et test bout-en-bout `train -> evaluate` (5/5 tests passés).
 
 ### Étape 2.4 : Entraînement & Benchmark (`src/engine/`)
-- [ ] `src/engine/__init__.py`
-- [ ] `src/engine/train.py` — Boucle d'entraînement du **BiLSTM Filtré** (Adam `lr=0.001`, `CrossEntropyLoss(ignore_index=0)`, gradient clipping `1.0`, checkpoint `checkpoints/bilstm_filtered.pt`).
-- [ ] `src/engine/evaluate.py` — Évaluation du **BiLSTM Filtré** sur **Dataset A** (`test.jsonl`) et **Dataset B** (`external_test.jsonl`), export dans `reports/eval_summary.json`.
+- [x] `src/engine/__init__.py`
+- [x] `src/engine/train.py` — Boucle d'entraînement du **BiLSTM Filtré** (Adam `lr=0.001`, `CrossEntropyLoss(ignore_index=0)`, gradient clipping `1.0`, checkpoint `checkpoints/bilstm_filtered.pt`).
+- [x] `src/engine/evaluate.py` — Évaluation du **BiLSTM Filtré** sur **Dataset A** (`test.jsonl`) et **Dataset B** (`external_test.jsonl`), export dans `reports/eval_summary.json`.
 
 ---
 
 ## 4. Checklist Jalon 2 — Exécution & Résultats Expérimentaux
 
 - [x] `pytest tests/test_data_and_mask.py -v` passe à 100 % (5/5 tests)
-- [ ] `pytest tests/test_models.py -v` passe à 100 %
+- [x] `pytest tests/test_models.py -v` passe à 100 % (5/5 tests)
 - [x] Données générées (`train.jsonl`, `dev.jsonl`, `test.jsonl`, `external_test.jsonl`)
 - [x] Artefacts générés (`vocab_words.json`, `vocab_lemmas.json`, `lmor.json`)
-- [ ] Entraînement terminé -> `checkpoints/bilstm_filtered.pt`
-- [ ] Évaluation exécutée -> `reports/eval_summary.json`
+- [x] Entraînement terminé -> `checkpoints/bilstm_filtered.pt`
+- [x] Évaluation exécutée -> `reports/eval_summary.json`
 
-### Tableau des résultats (à remplir après `evaluate.py`)
+### Tableau des résultats (mesurés via `evaluate.py` sur CPU)
 | Modèle | Dataset | Exactitude (%) | Taux d'erreur (%) | Exactitude Mots Ambigus (%) | Vitesse (mots/s) | Taux Fallback OOV (%) |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **BiLSTM Filtré** | Dataset A (`UD_Arabic-PADT`) | - | - | - | - | - |
-| **BiLSTM Filtré** | Dataset B (`NEMLAR / Alkhalil`) | - | - | - | - | - |
+| **BiLSTM Filtré** | Dataset A (`UD_Arabic-PADT`) | `91.02` | `8.98` | `93.36` | `7843.7` | `5.58` |
+| **BiLSTM Filtré** | Dataset B (`AlkhalilCorpusLemmas`) | `31.18` | `68.82` | `44.90` | `3488.33` | `35.35` |
+
+> **Analyse de l'écart sur Dataset B (`AlkhalilCorpusLemmas`) :** `UD_Arabic-PADT` segmente les clitiques (ex. `ب + العراق`) et omet le *sukun* dans les lemmes (ex. `تَعدِيل`), alors qu'`AlkhalilCorpusLemmas` conserve les formes agglutinées (ex. `بالعراق`, `واظهر`) et note le *sukun* dans les lemmes (ex. `أَظْهَرَ`, `حَوْل`). Par conséquent, seulement **45.02 %** des lemmes cibles d'Alkhalil existent dans `vocab_lemmas.json` ($V_l$ issu de PADT train).
 
 ---
 
 ## 5. Passation Active (Instructions pour la prochaine séance / pour l'Agent)
 
 - **Dernière mise à jour :** 2026-12-13
-- **État actuel :** **Lot 1 (Ayoub) + Étape 2.2 (`dataset.py`) terminés et validés** (`pytest tests/test_data_and_mask.py -v` : 5/5 passed). Données `.jsonl` et artefacts (`|V_m|=20 430`, `|V_l|=13 551`, `|L_mor|=20 428`) prêts.
+- **État actuel :** **Jalons 0, 1 et 2 terminés.** Modèle entraîné (`checkpoints/bilstm_filtered.pt`), tests unitaires validés (**10/10 passed**), et évaluation multi-corpus exécutée sur Dataset A (`test.jsonl`) et Dataset B (`AlkhalilCorpusLemmas` -> `external_test.jsonl`) avec export dans `reports/eval_summary.json`.
 - **Prochaine action exacte :**
-  - **Pour Samir (Lot 2) :** implémenter l'Étape 2.1 (`src/models/bilstm_filtered.py`), puis l'Étape 2.3 (`tests/test_models.py`) et l'Étape 2.4 (`src/engine/{train,evaluate}.py`).
+  - Tester l'inférence CLI (`python -m src.engine.predict --text "ذهب الطالب إلى المدرسة"`) et, si souhaité pour la soutenance, préparer une évaluation normalisée sans *sukun* / avec segmentation des clitiques ou sur `NEMLAR` si disponible.
 - **Règles impératives pour l'agent qui reprend le travail :**
   1. Lire le `README.md` du sous-dossier concerné avant de coder un fichier.
   2. Respecter les contrats de `config.yaml` (`embed_dim=128`, `hidden_dim=128`, `PAD=0`, `UNK=1`).
