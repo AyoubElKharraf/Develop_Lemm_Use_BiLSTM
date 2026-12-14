@@ -11,6 +11,7 @@ import torch
 from src.core.arabic_utils import normalize_arabic, tokenize_for_inference
 from src.core.config import ProjectConfig, load_config, resolve_device
 from src.data_pipeline.dataset import build_candidate_mask, resolve_word_id
+from src.morphology.morph_analyzer import build_runtime_resolver
 
 
 def _load_artifacts(
@@ -49,6 +50,8 @@ def predict_sentence(
     word2id, id2lemma, lmor = _load_artifacts(config)
     vocab_words_size = len(word2id)
     vocab_lemmas_size = len(id2lemma)
+    lemma2id = {lem: int(idx) for idx, lem in id2lemma.items()}
+    external_resolver = build_runtime_resolver(config, lemma2id)
 
     try:
         from src.models.bilstm_filtered import BiLSTMFiltered
@@ -90,7 +93,11 @@ def predict_sentence(
         device=device,
     )
     candidate_mask, _ = build_candidate_mask(
-        tokens_norm, lmor, vocab_lemmas_size, device=device
+        tokens_norm,
+        lmor,
+        vocab_lemmas_size,
+        device=device,
+        external_resolver=external_resolver,
     )
 
     with torch.no_grad():

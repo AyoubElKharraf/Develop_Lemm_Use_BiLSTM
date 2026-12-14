@@ -16,6 +16,7 @@ from src.core.arabic_utils import remove_tashkeel
 from src.core.config import ProjectConfig, load_config, resolve_device
 from src.data_pipeline.dataset import LemmaDataset, pad_collate_fn, resolve_lmor_candidates
 from src.models import BiLSTMFiltered
+from src.morphology.morph_analyzer import build_runtime_resolver
 
 
 def _load_vocab_sizes(cfg: ProjectConfig) -> tuple[int, int]:
@@ -47,7 +48,10 @@ def _build_token_property_masks(
         tokens_norm = dataset.records[start_idx + i]["tokens_norm"][: dataset.max_seq_len]
         for pos, tok_norm in enumerate(tokens_norm):
             valid_ids, is_fallback = resolve_lmor_candidates(
-                tok_norm, dataset.lmor, dataset.vocab_lemmas_size
+                tok_norm,
+                dataset.lmor,
+                dataset.vocab_lemmas_size,
+                external_resolver=dataset.external_resolver,
             )
             if is_fallback:
                 fallback_mask[i, pos] = True
@@ -62,9 +66,13 @@ def evaluate_split(
     split_filename: str,
     cfg: ProjectConfig,
     device: torch.device,
+    *,
+    external_resolver: Any | None = None,
 ) -> dict[str, float | int | str]:
     """Évalue un split JSONL et retourne ses métriques d'exactitude, ambiguïté, repli et débit."""
-    dataset = LemmaDataset.from_config(split_filename, cfg, pad_to_max_len=False)
+    dataset = LemmaDataset.from_config(
+        split_filename, cfg, pad_to_max_len=False, external_resolver=external_resolver
+    )
     collate = partial(pad_collate_fn, pad_id=cfg.data.pad_token_id)
     loader = DataLoader(
         dataset,
@@ -181,6 +189,12 @@ def evaluate_all(
         )
 
     vocab_words_size, vocab_lemmas_size = _load_vocab_sizes(config)
+    vocab_lemmas_data = json.loads(
+        (config.paths.artifacts_dir / "vocab_lemmas.json").read_text(encoding="utf-8")
+    )
+    lemma2id: dict[str, int] = vocab_lemmas_data["token2id"]
+    external_resolver = build_runtime_resolver(config, lemma2id)
+
     state = torch.load(ckpt_path, map_location=device)
     model_state = state.get("model_state_dict", state) if isinstance(state, dict) else state
     ckpt_model_cfg = state.get("model_config", {}) if isinstance(state, dict) else {}
@@ -197,8 +211,12 @@ def evaluate_all(
     model.load_state_dict(model_state)
     model.eval()
 
-    dataset_a_metrics = evaluate_split(model, "test.jsonl", config, device)
-    dataset_b_metrics = evaluate_split(model, "external_test.jsonl", config, device)
+    dataset_a_metrics = evaluate_split(
+        model, "test.jsonl", config, device, external_resolver=external_resolver
+    )
+    dataset_b_metrics = evaluate_split(
+        model, "external_test.jsonl", config, device, external_resolver=external_resolver
+    )
 
     evaluated_splits: list[tuple[str, dict[str, float | int | str]]] = [
         ("Dataset A (test.jsonl)", dataset_a_metrics),
@@ -211,13 +229,23 @@ def evaluate_all(
         "device": str(device),
         "vocab_words_size": vocab_words_size,
         "vocab_lemmas_size": vocab_lemmas_size,
+        "morphology": {
+            "use_external_analyzer": config.morphology.use_external_analyzer,
+            "analyzer_mode": config.morphology.analyzer_mode,
+        },
         "dataset_a_test": dataset_a_metrics,
         "dataset_b_external_test": dataset_b_metrics,
     }
 
     alkhalil_path = config.paths.processed_dir / "external_test_alkhalil.jsonl"
     if alkhalil_path.is_file():
-        alkhalil_metrics = evaluate_split(model, "external_test_alkhalil.jsonl", config, device)
+        alkhalil_metrics = evaluate_split(
+            model,
+            "external_test_alkhalil.jsonl",
+            config,
+            device,
+            external_resolver=external_resolver,
+        )
         summary["dataset_b_alkhalil_test"] = alkhalil_metrics
         evaluated_splits.append(("Dataset B2 (external_test_alkhalil.jsonl)", alkhalil_metrics))
 

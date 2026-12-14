@@ -9,6 +9,7 @@ from .arabic_utils import (
 from .config import (
     DataConfig,
     ModelConfig,
+    MorphologyConfig,
     PathsConfig,
     ProjectConfig,
     TrainingConfig,
@@ -20,6 +21,7 @@ from .config import (
 __all__ = [
     "DataConfig",
     "ModelConfig",
+    "MorphologyConfig",
     "PathsConfig",
     "ProjectConfig",
     "TrainingConfig",

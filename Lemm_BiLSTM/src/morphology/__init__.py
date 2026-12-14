@@ -4,7 +4,9 @@ from .morph_analyzer import (
     AlKhalilCacheMorphAnalyzer,
     BaseMorphAnalyzer,
     CamelMorphAnalyzer,
+    RuntimeMorphResolver,
     TrainCacheMorphAnalyzer,
+    build_runtime_resolver,
     create_morph_analyzer,
 )
 from .vocab_lexicon import build_vocabularies_and_lmor
@@ -14,6 +16,8 @@ __all__ = [
     "TrainCacheMorphAnalyzer",
     "AlKhalilCacheMorphAnalyzer",
     "CamelMorphAnalyzer",
+    "RuntimeMorphResolver",
+    "build_runtime_resolver",
     "create_morph_analyzer",
     "build_vocabularies_and_lmor",
 ]

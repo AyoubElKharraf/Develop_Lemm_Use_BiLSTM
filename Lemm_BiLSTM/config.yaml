@@ -32,3 +32,9 @@ paths:
   artifacts_dir: "artifacts"
   checkpoints_dir: "checkpoints"
   reports_dir: "reports"
+
+morphology:
+  use_external_analyzer: false  # Mettre à true pour activer l'analyseur externe au runtime
+  analyzer_mode: "camel"        # "camel" ou "alkhalil_cache"
+  cache_path: "artifacts/morph_cache.json"
+  camel_db_name: "calima-msa-r13"

@@ -195,3 +195,99 @@ def create_morph_analyzer(
     raise ValueError(
         f"Mode d'analyseur inconnu : {mode}. Choisir 'train_cache', 'alkhalil_cache' ou 'camel'."
     )
+
+
+class RuntimeMorphResolver:
+    """Résolveur morphologique runtime avec cache local et filtrage strict sur V_l.
+
+    N'accède jamais aux fichiers de test pour pré-remplir le lexique : il interroge
+    uniquement à la volée un analyseur externe (si activé et disponible) pour les mots
+    absents de ``lmor.json``, filtre les lemmes sur ``vocab_lemmas.json`` et met en cache
+    les résultats localement.
+    """
+
+    def __init__(
+        self,
+        lemma2id: dict[str, int],
+        *,
+        external_analyzer: BaseMorphAnalyzer | None = None,
+        cache_path: str | Path | None = None,
+        enabled: bool = True,
+    ) -> None:
+        self.lemma2id = lemma2id
+        self.external_analyzer = external_analyzer
+        self.cache_path = Path(cache_path) if cache_path is not None else None
+        self.enabled = enabled
+        self._unavailable = False
+        self._cache: dict[str, list[int]] = {}
+        if self.cache_path is not None and self.cache_path.is_file():
+            try:
+                raw = json.loads(self.cache_path.read_text(encoding="utf-8"))
+                if isinstance(raw, dict):
+                    self._cache = {
+                        str(k): [int(cid) for cid in v if 0 <= int(cid) < len(lemma2id)]
+                        for k, v in raw.items()
+                        if isinstance(v, list)
+                    }
+            except (OSError, ValueError, TypeError):
+                self._cache = {}
+
+    def _save_cache(self) -> None:
+        if self.cache_path is None:
+            return
+        self.cache_path.parent.mkdir(parents=True, exist_ok=True)
+        self.cache_path.write_text(
+            json.dumps(self._cache, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+
+    def resolve(self, word_norm: str) -> list[int]:
+        """Retourne les IDs dans V_l proposés par l'analyseur externe (avec repli gracieux)."""
+        if not self.enabled or self._unavailable or self.external_analyzer is None:
+            return []
+
+        norm = normalize_arabic(word_norm)
+        if not norm:
+            return []
+
+        if norm in self._cache:
+            return list(self._cache[norm])
+
+        try:
+            raw_lemmas = self.external_analyzer.get_candidate_lemmas(norm)
+        except (ImportError, OSError, RuntimeError, LookupError):
+            self._unavailable = True
+            return []
+
+        filtered_ids = sorted(
+            {self.lemma2id[lem] for lem in raw_lemmas if lem in self.lemma2id}
+        )
+        self._cache[norm] = filtered_ids
+        self._save_cache()
+        return list(filtered_ids)
+
+
+def build_runtime_resolver(
+    cfg: object,
+    lemma2id: dict[str, int],
+) -> RuntimeMorphResolver | None:
+    """Construit un RuntimeMorphResolver si cfg.morphology.use_external_analyzer est activé."""
+    morph_cfg = getattr(cfg, "morphology", None)
+    if morph_cfg is None or not getattr(morph_cfg, "use_external_analyzer", False):
+        return None
+
+    mode = str(getattr(morph_cfg, "analyzer_mode", "camel"))
+    cache_path = getattr(morph_cfg, "cache_path", None)
+    camel_db = str(getattr(morph_cfg, "camel_db_name", "calima-msa-r13"))
+
+    analyzer = create_morph_analyzer(
+        mode=mode,
+        cache_path=cache_path if mode == "alkhalil_cache" else None,
+        camel_db_name=camel_db,
+    )
+    return RuntimeMorphResolver(
+        lemma2id=lemma2id,
+        external_analyzer=analyzer,
+        cache_path=cache_path,
+        enabled=True,
+    )

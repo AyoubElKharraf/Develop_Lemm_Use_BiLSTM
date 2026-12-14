@@ -84,6 +84,16 @@ class PathsConfig:
 
 
 @dataclass
+class MorphologyConfig:
+    """Options d'analyseur morphologique externe au runtime (désactivé par défaut)."""
+
+    use_external_analyzer: bool = False
+    analyzer_mode: str = "camel"
+    cache_path: Path = field(default_factory=lambda: PROJECT_ROOT / "artifacts/morph_cache.json")
+    camel_db_name: str = "calima-msa-r13"
+
+
+@dataclass
 class ProjectConfig:
     """Configuration complète du projet."""
 
@@ -91,6 +101,7 @@ class ProjectConfig:
     training: TrainingConfig
     data: DataConfig
     paths: PathsConfig
+    morphology: MorphologyConfig = field(default_factory=MorphologyConfig)
     project_root: Path = PROJECT_ROOT
 
 
@@ -149,6 +160,7 @@ def load_config(
     training_raw = raw_data.get("training", {})
     data_raw = raw_data.get("data", {})
     paths_raw = raw_data.get("paths", {})
+    morph_raw = raw_data.get("morphology", {})
 
     model_cfg = ModelConfig(
         embed_dim=int(model_raw.get("embed_dim", 128)),
@@ -187,11 +199,21 @@ def load_config(
         reports_dir=_resolve_path(paths_raw.get("reports_dir", "reports"), base_dir),
     )
 
+    morph_cfg = MorphologyConfig(
+        use_external_analyzer=bool(morph_raw.get("use_external_analyzer", False)),
+        analyzer_mode=str(morph_raw.get("analyzer_mode", "camel")),
+        cache_path=_resolve_path(
+            morph_raw.get("cache_path", "artifacts/morph_cache.json"), base_dir
+        ),
+        camel_db_name=str(morph_raw.get("camel_db_name", "calima-msa-r13")),
+    )
+
     cfg = ProjectConfig(
         model=model_cfg,
         training=training_cfg,
         data=data_cfg,
         paths=paths_cfg,
+        morphology=morph_cfg,
         project_root=base_dir,
     )
     _validate_config(cfg)

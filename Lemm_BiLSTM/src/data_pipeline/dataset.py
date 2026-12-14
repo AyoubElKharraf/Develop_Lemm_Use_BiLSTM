@@ -27,17 +27,29 @@ def resolve_lmor_candidates(
     tok_norm: str,
     lmor: dict[str, list[int]],
     vocab_lemmas_size: int,
+    *,
+    external_resolver: Any | None = None,
 ) -> tuple[list[int], bool]:
-    """Résout les IDs candidats dans L_mor (direct puis sans proclitiques).
+    """Résout les IDs candidats dans L_mor (direct, sans clitiques, puis analyseur externe).
 
     Retourne ``(valid_ids, is_fallback)`` où ``is_fallback`` vaut ``True`` uniquement
-    si aucune variante morphologique n'est trouvée dans ``lmor``.
+    si aucune variante morphologique n'est trouvée.
     """
     for cand in generate_clitic_candidates(tok_norm):
         raw_ids = lmor.get(cand, [])
         valid_ids = [cid for cid in raw_ids if 0 <= cid < vocab_lemmas_size]
         if valid_ids:
             return valid_ids, False
+
+    if external_resolver is not None:
+        ext_ids = [
+            cid
+            for cid in external_resolver.resolve(tok_norm)
+            if 0 <= cid < vocab_lemmas_size
+        ]
+        if ext_ids:
+            return ext_ids, False
+
     return [], True
 
 
@@ -59,6 +71,7 @@ def build_candidate_mask(
     vocab_lemmas_size: int,
     *,
     device: str | torch.device = "cpu",
+    external_resolver: Any | None = None,
 ) -> tuple[torch.Tensor, int]:
     """Construit le masque booléen (1, T, |V_l|) avec repli neutre anti-NaN si OOV."""
     seq_len = len(tokens_norm)
@@ -66,7 +79,9 @@ def build_candidate_mask(
     fallback_count = 0
 
     for idx, tok_norm in enumerate(tokens_norm):
-        valid_ids, is_fallback = resolve_lmor_candidates(tok_norm, lmor, vocab_lemmas_size)
+        valid_ids, is_fallback = resolve_lmor_candidates(
+            tok_norm, lmor, vocab_lemmas_size, external_resolver=external_resolver
+        )
         if not is_fallback:
             mask[0, idx, valid_ids] = True
         else:
@@ -100,6 +115,7 @@ class LemmaDataset(Dataset[dict[str, Any]]):
         pad_id: int = 0,
         unk_id: int = 1,
         pad_to_max_len: bool = True,
+        external_resolver: Any | None = None,
     ) -> None:
         self.jsonl_path = Path(jsonl_path)
         if not self.jsonl_path.is_file():
@@ -116,6 +132,7 @@ class LemmaDataset(Dataset[dict[str, Any]]):
         self.pad_id = pad_id
         self.unk_id = unk_id
         self.pad_to_max_len = pad_to_max_len
+        self.external_resolver = external_resolver
 
         self.records: list[dict[str, list[str]]] = []
         with self.jsonl_path.open("r", encoding="utf-8") as handle:
@@ -134,6 +151,7 @@ class LemmaDataset(Dataset[dict[str, Any]]):
         cfg: ProjectConfig,
         *,
         pad_to_max_len: bool = True,
+        external_resolver: Any | None = None,
     ) -> LemmaDataset:
         """Construit un LemmaDataset directement à partir de ProjectConfig."""
         return cls(
@@ -145,6 +163,7 @@ class LemmaDataset(Dataset[dict[str, Any]]):
             pad_id=cfg.data.pad_token_id,
             unk_id=cfg.data.unk_token_id,
             pad_to_max_len=pad_to_max_len,
+            external_resolver=external_resolver,
         )
 
     def __len__(self) -> int:
@@ -174,7 +193,10 @@ class LemmaDataset(Dataset[dict[str, Any]]):
 
         for pos, tok_norm in enumerate(tokens_norm):
             valid_ids, is_fallback = resolve_lmor_candidates(
-                tok_norm, self.lmor, self.vocab_lemmas_size
+                tok_norm,
+                self.lmor,
+                self.vocab_lemmas_size,
+                external_resolver=self.external_resolver,
             )
             if not is_fallback:
                 candidate_mask[pos, :] = False
@@ -205,7 +227,10 @@ class LemmaDataset(Dataset[dict[str, Any]]):
             for tok_norm in rec["tokens_norm"][: self.max_seq_len]:
                 total_tokens += 1
                 valid_ids, is_fallback = resolve_lmor_candidates(
-                    tok_norm, self.lmor, self.vocab_lemmas_size
+                    tok_norm,
+                    self.lmor,
+                    self.vocab_lemmas_size,
+                    external_resolver=self.external_resolver,
                 )
                 if is_fallback:
                     fallback_tokens += 1

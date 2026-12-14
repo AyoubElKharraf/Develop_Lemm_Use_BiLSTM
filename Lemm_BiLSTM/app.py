@@ -15,6 +15,7 @@ from src.core.config import ProjectConfig, load_config, resolve_device
 from src.data_pipeline.dataset import build_candidate_mask, resolve_lmor_candidates, resolve_word_id
 from src.engine.predict import _load_artifacts
 from src.models import BiLSTMFiltered
+from src.morphology.morph_analyzer import build_runtime_resolver
 
 
 def load_lemmatizer_resources(
@@ -90,6 +91,8 @@ def lemmatize_to_records(
 
     cfg, device, model, word2id, id2lemma, lmor = resources
     vocab_lemmas_size = len(id2lemma)
+    lemma2id = {lem: int(idx) for idx, lem in id2lemma.items()}
+    external_resolver = build_runtime_resolver(cfg, lemma2id)
     tokens_norm = [normalize_arabic(tok) for tok in raw_tokens]
 
     unk_id = cfg.data.unk_token_id
@@ -99,7 +102,11 @@ def lemmatize_to_records(
         device=device,
     )
     candidate_mask, _ = build_candidate_mask(
-        tokens_norm, lmor, vocab_lemmas_size, device=device
+        tokens_norm,
+        lmor,
+        vocab_lemmas_size,
+        device=device,
+        external_resolver=external_resolver,
     )
 
     with torch.no_grad():
@@ -112,7 +119,9 @@ def lemmatize_to_records(
         zip(raw_tokens, tokens_norm, best_ids[0].tolist(), best_probs[0].tolist()),
         start=1,
     ):
-        candidates, _ = resolve_lmor_candidates(tok_norm, lmor, vocab_lemmas_size)
+        candidates, _ = resolve_lmor_candidates(
+            tok_norm, lmor, vocab_lemmas_size, external_resolver=external_resolver
+        )
         rows.append(
             {
                 "#": idx,

@@ -19,6 +19,7 @@ from src.data_pipeline.dataset import (
     resolve_word_id,
 )
 from src.data_pipeline.preprocess import parse_conllu_file
+from src.morphology.morph_analyzer import BaseMorphAnalyzer, RuntimeMorphResolver
 from src.morphology.vocab_lexicon import build_vocabularies_and_lmor
 
 
@@ -208,3 +209,44 @@ def test_tokenize_for_inference_and_enclitics() -> None:
     lmor = {"كتاب": [2], "بيت": [3]}
     ids_enc, fb_enc = resolve_lmor_candidates("بيتها", lmor, 5)
     assert ids_enc == [3] and fb_enc is False
+
+
+def test_runtime_morph_resolver_filtering_caching_and_graceful_fallback(tmp_path: Path) -> None:
+    class _MissingAnalyzer(BaseMorphAnalyzer):
+        def get_candidate_lemmas(self, word_norm: str) -> list[str]:
+            raise ImportError("camel-tools absent")
+
+    class _MockAnalyzer(BaseMorphAnalyzer):
+        def __init__(self) -> None:
+            self.calls = 0
+
+        def get_candidate_lemmas(self, word_norm: str) -> list[str]:
+            self.calls += 1
+            return ["قَرَأ", "لَمَّة_خَارِج_Vl"]
+
+    lemma2id = {"<PAD>": 0, "<UNK>": 1, "قَرَأ": 2}
+    lmor: dict[str, list[int]] = {}
+
+    # 1. Repli gracieux si dépendance externe absente
+    missing_resolver = RuntimeMorphResolver(lemma2id, external_analyzer=_MissingAnalyzer())
+    ids_missing, fb_missing = resolve_lmor_candidates(
+        "قرا", lmor, len(lemma2id), external_resolver=missing_resolver
+    )
+    assert ids_missing == [] and fb_missing is True
+
+    # 2. Filtrage strict sur V_l + mise en cache locale
+    cache_file = tmp_path / "morph_cache.json"
+    mock = _MockAnalyzer()
+    resolver = RuntimeMorphResolver(lemma2id, external_analyzer=mock, cache_path=cache_file)
+
+    ids_ok, fb_ok = resolve_lmor_candidates(
+        "قرا", lmor, len(lemma2id), external_resolver=resolver
+    )
+    assert ids_ok == [2] and fb_ok is False
+    assert mock.calls == 1
+    assert cache_file.is_file()
+
+    # Rechargement depuis le cache sans réinterroger l'analyseur
+    reloaded = RuntimeMorphResolver(lemma2id, external_analyzer=mock, cache_path=cache_file)
+    assert reloaded.resolve("قرا") == [2]
+    assert mock.calls == 1
