@@ -32,8 +32,23 @@ def normalize_arabic(text: str) -> str:
     return cleaned.strip()
 
 
+_PUNCT_STRIP_CHARS = ".,،؟!;:«»\"'()[]{}"
+_PROCLITIC_CHARS = {"و", "ف", "ب", "ل", "ك", "س"}
+_ENCLITIC_SUFFIXES = ("ها", "هم", "هن", "كم", "نا", "ه", "ك")
+
+
+def tokenize_for_inference(text: str) -> list[str]:
+    """Découpe une phrase en mots en séparant/retirant la ponctuation arabe et latine."""
+    tokens: list[str] = []
+    for raw_tok in text.strip().split():
+        cleaned = raw_tok.strip(_PUNCT_STRIP_CHARS)
+        if cleaned:
+            tokens.append(cleaned)
+    return tokens
+
+
 def generate_clitic_candidates(word_norm: str) -> list[str]:
-    """Génère des variantes sans proclitiques courants (و، ف، ب، ل، ك، س، ال) pour le repli L_mor."""
+    """Génère des variantes sans proclitiques/enclitiques courants pour le repli L_mor."""
     if not word_norm:
         return []
 
@@ -56,11 +71,17 @@ def generate_clitic_candidates(word_norm: str) -> list[str]:
         _add(word_norm[2:])
 
     # Proclitique simple (ex. وتدور -> تدور, بالعراق -> العراق)
-    if len(word_norm) >= 3 and word_norm[0] in {"و", "ف", "ب", "ل", "ك", "س"}:
+    if len(word_norm) >= 3 and word_norm[0] in _PROCLITIC_CHARS:
         _add(word_norm[1:])
 
     # Article défini ال (ex. الطالب -> طالب)
     if len(word_norm) >= 4 and word_norm.startswith("ال"):
         _add(word_norm[2:])
+
+    # Enclitiques pronominaux courants (ex. كتابه -> كتاب, بيتها -> بيت)
+    for base in list(candidates):
+        for suffix in _ENCLITIC_SUFFIXES:
+            if base.endswith(suffix) and len(base) - len(suffix) >= 2:
+                _add(base[: -len(suffix)])
 
     return candidates

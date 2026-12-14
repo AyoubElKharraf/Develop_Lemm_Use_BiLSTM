@@ -240,7 +240,58 @@ def evaluate_all(
             f"fallback={metrics['fallback_rate']:.2f}% | speed={metrics['tokens_per_sec']:.1f} mots/s"
         )
     print(f"[evaluate] Résumé sauvegardé -> {report_path}")
+    print()
+    print(format_comparison_report(summary))
     return summary
+
+
+def _ascii_bar(pct: float, width: int = 28) -> str:
+    clamped = max(0.0, min(100.0, pct))
+    filled = int(round((clamped / 100.0) * width))
+    return "#" * filled + "-" * (width - filled)
+
+
+def format_comparison_report(summary: dict[str, Any]) -> str:
+    """Formate un tableau comparatif et des barres ASCII pour les 3 jeux de test."""
+    corpus_defs = [
+        ("UD_Arabic-PADT (test)", "dataset_a_test"),
+        ("NEMLAR (external)", "dataset_b_external_test"),
+        ("AlKhalil (external)", "dataset_b_alkhalil_test"),
+    ]
+    rows: list[tuple[str, dict[str, Any]]] = [
+        (label, summary[key]) for label, key in corpus_defs if key in summary
+    ]
+    if not rows:
+        return "Aucune métrique disponible dans eval_summary.json."
+
+    lines = [
+        "=== Comparaison des 3 Jeux de Test (BiLSTM Filtré) ===",
+        f"{'Corpus':<24} | {'Tokens':>8} | {'Exact.':>7} | {'Norm.':>7} | {'Ambigus':>8} | {'Fallback':>8} | {'Mots/s':>8}",
+        "-" * 88,
+    ]
+    for label, m in rows:
+        lines.append(
+            f"{label:<24} | {int(m.get('total_tokens', 0)):>8} | "
+            f"{float(m.get('accuracy', 0.0)):>6.2f}% | "
+            f"{float(m.get('normalized_accuracy', 0.0)):>6.2f}% | "
+            f"{float(m.get('ambiguous_accuracy', 0.0)):>7.2f}% | "
+            f"{float(m.get('fallback_rate', 0.0)):>7.2f}% | "
+            f"{float(m.get('tokens_per_sec', 0.0)):>8.1f}"
+        )
+
+    chart_metrics = [
+        ("Exactitude stricte (%)", "accuracy"),
+        ("Exactitude normalisée (%)", "normalized_accuracy"),
+        ("Taux de fallback OOV (%)", "fallback_rate"),
+    ]
+    for title, key in chart_metrics:
+        lines.append("")
+        lines.append(f"[{title}]")
+        for label, m in rows:
+            val = float(m.get(key, 0.0))
+            lines.append(f"  {label:<24} |{_ascii_bar(val)}| {val:>6.2f}%")
+
+    return "\n".join(lines)
 
 
 def main() -> None:
@@ -248,9 +299,22 @@ def main() -> None:
     parser.add_argument("--config", type=str, default=None, help="Chemin vers config.yaml")
     parser.add_argument("--checkpoint", type=str, default=None, help="Chemin vers bilstm_filtered.pt")
     parser.add_argument("--output", type=str, default=None, help="Chemin vers eval_summary.json")
+    parser.add_argument(
+        "--show-only",
+        action="store_true",
+        help="Affiche directement le comparatif et les barres ASCII depuis reports/eval_summary.json",
+    )
     args = parser.parse_args()
 
     cfg = load_config(args.config)
+    if args.show_only:
+        report_path = Path(args.output) if args.output else cfg.paths.reports_dir / "eval_summary.json"
+        if not report_path.is_file():
+            raise FileNotFoundError(f"Rapport introuvable : {report_path}")
+        summary = json.loads(report_path.read_text(encoding="utf-8"))
+        print(format_comparison_report(summary))
+        return
+
     evaluate_all(cfg, checkpoint_path=args.checkpoint, output_path=args.output)
 
 

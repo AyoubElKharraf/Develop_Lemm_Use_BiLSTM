@@ -59,9 +59,9 @@
 
 ## 4. Checklist Jalon 2 — Exécution & Résultats Expérimentaux
 
-- [x] `pytest tests/test_data_and_mask.py -v` passe à 100 % (5/5 tests)
+- [x] `pytest tests/test_data_and_mask.py -v` passe à 100 % (7/7 tests)
 - [x] `pytest tests/test_models.py -v` passe à 100 % (5/5 tests)
-- [x] Données générées (`train.jsonl`, `dev.jsonl`, `test.jsonl`, `external_test.jsonl`)
+- [x] Données générées (`train.jsonl`, `dev.jsonl`, `test.jsonl`, `external_test.jsonl`, `external_test_alkhalil.jsonl`, `diagnostic_test.jsonl`)
 - [x] Artefacts générés (`vocab_words.json`, `vocab_lemmas.json`, `lmor.json`)
 - [x] Entraînement terminé -> `checkpoints/bilstm_filtered.pt`
 - [x] Évaluation exécutée -> `reports/eval_summary.json`
@@ -83,7 +83,7 @@
 ## 5. Passation Active (Instructions pour la prochaine séance / pour l'Agent)
 
 - **Dernière mise à jour :** 2026-12-14
-- **État actuel :** **Jalons 0, 1 et 2 terminés et validés sur les 3 corpus.** Modèle entraîné (`checkpoints/bilstm_filtered.pt`), tests unitaires validés (**10/10 passed**), inférence CLI validée (`predict.py`), et évaluation multi-corpus exécutée sur Dataset A (`test.jsonl`), Dataset B1 (`external_test_alkhalil.jsonl`) et Dataset B2 (`external_test.jsonl` / Nemlar) dans `reports/eval_summary.json`.
+- **État actuel :** **Jalons 0, 1 et 2 terminés et validés sur les 3 corpus.** Modèle entraîné (`checkpoints/bilstm_filtered.pt`), tests unitaires validés (**12/12 passed**), inférence CLI (`predict.py` avec séparation ponctuation + repli proclitiques/enclitiques) et interface Streamlit (`app.py` à 2 onglets avec comparaison/graphiques des 3 jeux de test) validées, évaluation multi-corpus exportée dans `reports/eval_summary.json` (`evaluate.py --show-only` pour affichage tableau + barres ASCII).
 - **Prochaine action exacte :**
   - Projet prêt pour la démonstration et la soutenance (Ayoub & Samir).
 - **Règles impératives pour l'agent qui reprend le travail :**

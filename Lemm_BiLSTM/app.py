@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Any
 
@@ -9,7 +10,7 @@ import pandas as pd
 import streamlit as st
 import torch
 
-from src.core.arabic_utils import normalize_arabic
+from src.core.arabic_utils import normalize_arabic, tokenize_for_inference
 from src.core.config import ProjectConfig, load_config, resolve_device
 from src.data_pipeline.dataset import build_candidate_mask, resolve_lmor_candidates, resolve_word_id
 from src.engine.predict import _load_artifacts
@@ -83,7 +84,7 @@ def lemmatize_to_records(
     ],
 ) -> list[dict[str, Any]]:
     """Lemmatise une phrase arabe et retourne une liste de lignes pour le tableur."""
-    raw_tokens = [tok for tok in text.strip().split() if tok]
+    raw_tokens = tokenize_for_inference(text)
     if not raw_tokens:
         return []
 
@@ -125,8 +126,81 @@ def lemmatize_to_records(
     return rows
 
 
+def load_eval_summary(cfg: ProjectConfig) -> dict[str, Any] | None:
+    """Charge reports/eval_summary.json s'il existe."""
+    report_path = cfg.paths.reports_dir / "eval_summary.json"
+    if not report_path.is_file():
+        return None
+    return json.loads(report_path.read_text(encoding="utf-8"))
+
+
+def render_comparison_tab(cfg: ProjectConfig) -> None:
+    """Affiche la comparaison côte à côte des 3 jeux de test (PADT, NEMLAR, AlKhalil)."""
+    st.subheader("Comparaison des 3 Jeux de Test (UD_Arabic-PADT, NEMLAR, AlKhalil)")
+
+    if st.button("Actualiser depuis eval_summary.json"):
+        st.rerun()
+
+    summary = load_eval_summary(cfg)
+    if not summary:
+        st.info(
+            "Aucun fichier `reports/eval_summary.json` trouvé. "
+            "Exécutez `python -m src.engine.evaluate` pour générer les métriques."
+        )
+        return
+
+    corpus_specs = [
+        ("UD_Arabic-PADT", "dataset_a_test", "test.jsonl"),
+        ("NEMLAR", "dataset_b_external_test", "external_test.jsonl"),
+        ("AlKhalil", "dataset_b_alkhalil_test", "external_test_alkhalil.jsonl"),
+    ]
+
+    rows: list[dict[str, Any]] = []
+    cols = st.columns(3)
+    for col, (label, key, default_split) in zip(cols, corpus_specs):
+        metrics = summary.get(key)
+        with col:
+            if not metrics:
+                st.warning(f"{label} : données absentes")
+                continue
+            acc = float(metrics.get("accuracy", 0.0))
+            norm_acc = float(metrics.get("normalized_accuracy", 0.0))
+            fallback = float(metrics.get("fallback_rate", 0.0))
+            st.metric(
+                label=label,
+                value=f"{acc:.2f} %",
+                delta=f"Norm: {norm_acc:.2f}% | Fallback: {fallback:.2f}%",
+                delta_color="off",
+            )
+            rows.append(
+                {
+                    "Corpus": label,
+                    "Fichier": metrics.get("split", default_split),
+                    "Phrases": int(metrics.get("sentences", 0)),
+                    "Tokens": int(metrics.get("total_tokens", 0)),
+                    "Exactitude (%)": acc,
+                    "Exact. Normalisée (%)": norm_acc,
+                    "Mots Ambigus (%)": float(metrics.get("ambiguous_accuracy", 0.0)),
+                    "Fallback OOV (%)": fallback,
+                    "Vitesse (mots/s)": float(metrics.get("tokens_per_sec", 0.0)),
+                }
+            )
+
+    if not rows:
+        return
+
+    comp_df = pd.DataFrame(rows)
+    st.dataframe(comp_df, width="stretch", hide_index=True)
+
+    st.subheader("Visualisation comparative (%)")
+    chart_df = comp_df.set_index("Corpus")[
+        ["Exactitude (%)", "Exact. Normalisée (%)", "Fallback OOV (%)"]
+    ]
+    st.bar_chart(chart_df)
+
+
 def main() -> None:
-    st.set_page_config(page_title="Lemmatiseur", layout="centered")
+    st.set_page_config(page_title="Lemmatiseur", layout="wide")
     st.markdown(
         """
         <style>
@@ -140,7 +214,7 @@ def main() -> None:
             font-size: 1.15rem !important;
         }
         </style>
-        <h1 class="main-title">Lemmatiseur</h1>
+        <h1 class="main-title">Lemmatiseur Arabe — BiLSTM Filtré</h1>
         """,
         unsafe_allow_html=True,
     )
@@ -151,26 +225,33 @@ def main() -> None:
         st.error(str(exc))
         st.stop()
 
-    with st.form("lemmatize_form"):
-        phrase = st.text_area(
-            "Phrase en arabe :",
-            placeholder="أدخل الجملة العربية هنا... مثال: ذهب الطالب إلى المدرسة",
-            height=110,
-        )
-        submitted = st.form_submit_button("Lemmatiser", type="primary", width="stretch")
+    cfg = resources[0]
+    tab_lemmatize, tab_compare = st.tabs(
+        ["Lemmatiseur interactif", "Comparaison des 3 Jeux de Test"]
+    )
 
-    if submitted:
-        if not phrase.strip():
-            st.warning("Veuillez saisir une phrase en arabe.")
-            return
+    with tab_lemmatize:
+        with st.form("lemmatize_form"):
+            phrase = st.text_area(
+                "Phrase en arabe :",
+                placeholder="أدخل الجملة العربية هنا... مثال: ذهب الطالب إلى المدرسة",
+                height=110,
+            )
+            submitted = st.form_submit_button("Lemmatiser", type="primary", width="stretch")
 
-        rows = lemmatize_to_records(phrase, resources)
-        if not rows:
-            st.warning("Aucun mot détecté dans la phrase.")
-            return
+        if submitted:
+            if not phrase.strip():
+                st.warning("Veuillez saisir une phrase en arabe.")
+            else:
+                rows = lemmatize_to_records(phrase, resources)
+                if not rows:
+                    st.warning("Aucun mot détecté dans la phrase.")
+                else:
+                    df = pd.DataFrame(rows)
+                    st.dataframe(df, width="stretch", hide_index=True)
 
-        df = pd.DataFrame(rows)
-        st.dataframe(df, width="stretch", hide_index=True)
+    with tab_compare:
+        render_comparison_tab(cfg)
 
 
 if __name__ == "__main__":

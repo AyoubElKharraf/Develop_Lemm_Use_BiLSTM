@@ -8,7 +8,7 @@ from pathlib import Path
 
 import torch
 
-from src.core.arabic_utils import normalize_arabic
+from src.core.arabic_utils import normalize_arabic, tokenize_for_inference
 from src.core.config import ProjectConfig, load_config, resolve_device
 from src.data_pipeline.dataset import build_candidate_mask, resolve_word_id
 
@@ -42,7 +42,7 @@ def predict_sentence(
     config = cfg or load_config()
     device = resolve_device(config.training.device)
 
-    raw_tokens = [tok for tok in text.strip().split() if tok]
+    raw_tokens = tokenize_for_inference(text)
     if not raw_tokens:
         return []
 

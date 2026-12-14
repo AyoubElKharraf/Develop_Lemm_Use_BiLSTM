@@ -5,7 +5,12 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from src.core.arabic_utils import generate_clitic_candidates, normalize_arabic, remove_tashkeel
+from src.core.arabic_utils import (
+    generate_clitic_candidates,
+    normalize_arabic,
+    remove_tashkeel,
+    tokenize_for_inference,
+)
 from src.core.config import DataConfig, ModelConfig, PathsConfig, ProjectConfig, TrainingConfig
 from src.data_pipeline.dataset import (
     LemmaDataset,
@@ -189,3 +194,17 @@ def test_clitic_aware_resolution() -> None:
 
     ids_oov, fb_oov = resolve_lmor_candidates("كلمة_غريبة", lmor, 5)
     assert ids_oov == [] and fb_oov is True
+
+
+def test_tokenize_for_inference_and_enclitics() -> None:
+    tokens = tokenize_for_inference("ذهب الطالب إلى المسجد. يوم، كيف؟")
+    assert tokens == ["ذهب", "الطالب", "إلى", "المسجد", "يوم", "كيف"]
+
+    cands = generate_clitic_candidates("كتابه")
+    assert "كتاب" in cands
+    cands_dual = generate_clitic_candidates("وكتابهما"[:6])  # وكتابه
+    assert "كتاب" in cands_dual
+
+    lmor = {"كتاب": [2], "بيت": [3]}
+    ids_enc, fb_enc = resolve_lmor_candidates("بيتها", lmor, 5)
+    assert ids_enc == [3] and fb_enc is False

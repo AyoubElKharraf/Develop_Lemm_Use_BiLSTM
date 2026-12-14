@@ -1,6 +1,11 @@
 """Module core : configuration globale et normalisation du texte arabe."""
 
-from .arabic_utils import generate_clitic_candidates, normalize_arabic, remove_tashkeel
+from .arabic_utils import (
+    generate_clitic_candidates,
+    normalize_arabic,
+    remove_tashkeel,
+    tokenize_for_inference,
+)
 from .config import (
     DataConfig,
     ModelConfig,
@@ -24,4 +29,5 @@ __all__ = [
     "remove_tashkeel",
     "normalize_arabic",
     "generate_clitic_candidates",
+    "tokenize_for_inference",
 ]
