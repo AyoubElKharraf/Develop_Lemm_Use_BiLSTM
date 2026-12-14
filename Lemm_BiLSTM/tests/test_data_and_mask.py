@@ -5,9 +5,14 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from src.core.arabic_utils import normalize_arabic, remove_tashkeel
+from src.core.arabic_utils import generate_clitic_candidates, normalize_arabic, remove_tashkeel
 from src.core.config import DataConfig, ModelConfig, PathsConfig, ProjectConfig, TrainingConfig
-from src.data_pipeline.dataset import LemmaDataset, pad_collate_fn
+from src.data_pipeline.dataset import (
+    LemmaDataset,
+    pad_collate_fn,
+    resolve_lmor_candidates,
+    resolve_word_id,
+)
 from src.data_pipeline.preprocess import parse_conllu_file
 from src.morphology.vocab_lexicon import build_vocabularies_and_lmor
 
@@ -165,3 +170,22 @@ def test_lemma_dataset_mask_and_anti_nan_fallback(tmp_path: Path) -> None:
     assert batch["word_ids"].shape == (2, 4)
     assert batch["candidate_mask"].shape == (2, 4, 5)
     assert batch["fallback_tokens"] == 2
+
+
+def test_clitic_aware_resolution() -> None:
+    cands = generate_clitic_candidates("فالمهندس")
+    assert "المهندس" in cands
+    assert "مهندس" in cands
+
+    lmor = {"تدور": [2], "مهندس": [3], "طالب": [4]}
+    word2id = {"<PAD>": 0, "<UNK>": 1, "تدور": 2, "مهندس": 3, "طالب": 4}
+
+    ids_w, fb_w = resolve_lmor_candidates("وتدور", lmor, 5)
+    assert ids_w == [2] and fb_w is False
+    assert resolve_word_id("وتدور", word2id, 1) == 2
+
+    ids_al, fb_al = resolve_lmor_candidates("الطالب", lmor, 5)
+    assert ids_al == [4] and fb_al is False
+
+    ids_oov, fb_oov = resolve_lmor_candidates("كلمة_غريبة", lmor, 5)
+    assert ids_oov == [] and fb_oov is True

@@ -30,3 +30,37 @@ def normalize_arabic(text: str) -> str:
     cleaned = remove_tashkeel(text)
     cleaned = cleaned.translate(_ALIF_TRANSLATION)
     return cleaned.strip()
+
+
+def generate_clitic_candidates(word_norm: str) -> list[str]:
+    """Génère des variantes sans proclitiques courants (و، ف، ب، ل، ك، س، ال) pour le repli L_mor."""
+    if not word_norm:
+        return []
+
+    candidates: list[str] = [word_norm]
+    seen: set[str] = {word_norm}
+
+    def _add(cand: str) -> None:
+        if len(cand) >= 2 and cand not in seen:
+            seen.add(cand)
+            candidates.append(cand)
+
+    # Proclitique simple suivi de ال (ex. فالمهندس -> المهندس puis مهندس)
+    if len(word_norm) >= 5 and word_norm[0] in {"و", "ف", "ب", "ك", "ل"} and word_norm[1:3] == "ال":
+        _add(word_norm[1:])
+        _add(word_norm[3:])
+
+    # Contraction لل (ex. للمدرسة -> المدرسة puis مدرسة)
+    if len(word_norm) >= 4 and word_norm.startswith("لل"):
+        _add("ال" + word_norm[2:])
+        _add(word_norm[2:])
+
+    # Proclitique simple (ex. وتدور -> تدور, بالعراق -> العراق)
+    if len(word_norm) >= 3 and word_norm[0] in {"و", "ف", "ب", "ل", "ك", "س"}:
+        _add(word_norm[1:])
+
+    # Article défini ال (ex. الطالب -> طالب)
+    if len(word_norm) >= 4 and word_norm.startswith("ال"):
+        _add(word_norm[2:])
+
+    return candidates

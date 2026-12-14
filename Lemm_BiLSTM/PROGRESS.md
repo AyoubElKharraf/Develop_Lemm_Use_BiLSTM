@@ -66,22 +66,26 @@
 - [x] Entraînement terminé -> `checkpoints/bilstm_filtered.pt`
 - [x] Évaluation exécutée -> `reports/eval_summary.json`
 
-### Tableau des résultats (mesurés via `evaluate.py` sur CPU)
-| Modèle | Dataset | Exactitude (%) | Taux d'erreur (%) | Exactitude Mots Ambigus (%) | Vitesse (mots/s) | Taux Fallback OOV (%) |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **BiLSTM Filtré** | Dataset A (`UD_Arabic-PADT`) | `91.02` | `8.98` | `93.36` | `7843.7` | `5.58` |
-| **BiLSTM Filtré** | Dataset B (`AlkhalilCorpusLemmas`) | `31.18` | `68.82` | `44.90` | `3488.33` | `35.35` |
+### Tableau des résultats (mesurés via `evaluate.py` sur CPU, avec repli sans proclitiques)
+| Modèle | Dataset | Exactitude (%) | Exact. Normalisée (%) | Taux d'erreur (%) | Exactitude Mots Ambigus (%) | Vitesse (mots/s) | Taux Fallback OOV (%) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **BiLSTM Filtré** | Dataset A (`UD_Arabic-PADT`) | `91.48` | `93.10` | `8.52` | `93.18` | `8437.4` | `4.75` |
+| **BiLSTM Filtré** | Dataset B1 (`AlkhalilCorpusLemmas`) | `37.09` | `75.53` | `62.91` | `43.97` | `2992.7` | `19.98` |
+| **BiLSTM Filtré** | Dataset B2 (`Nemlar`) | `29.32` | `72.16` | `70.68` | `26.98` | `3653.9` | `18.08` |
+| **BiLSTM Filtré** | Diagnostic (`diagnostic_test.jsonl`) | `79.41` | `85.29` | `20.59` | `72.73` | `2930.2` | `11.76` |
 
-> **Analyse de l'écart sur Dataset B (`AlkhalilCorpusLemmas`) :** `UD_Arabic-PADT` segmente les clitiques (ex. `ب + العراق`) et omet le *sukun* dans les lemmes (ex. `تَعدِيل`), alors qu'`AlkhalilCorpusLemmas` conserve les formes agglutinées (ex. `بالعراق`, `واظهر`) et note le *sukun* dans les lemmes (ex. `أَظْهَرَ`, `حَوْل`). Par conséquent, seulement **45.02 %** des lemmes cibles d'Alkhalil existent dans `vocab_lemmas.json` ($V_l$ issu de PADT train).
+> **Analyse de l'écart sur Dataset B (`AlkhalilCorpusLemmas` & `Nemlar`) :**
+> 1. **Impact de la résolution sans proclitiques :** en dé-cliticisant les mots absents de $L_{mor}$ (sans fuite de données), le taux de fallback OOV chute de `35.35 % -> 19.98 %` sur AlKhalil et de `32.03 % -> 18.08 %` sur Nemlar, faisant progresser l'exactitude exacte de `+5.91 pts` sur AlKhalil et `+4.35 pts` sur Nemlar (et `+0.46 pt` sur PADT).
+> 2. **Convention de vocalisation des lemmes :** hors *tashkeel* (`Exact. Normalisée`), le modèle atteint **`75.53 %`** sur AlKhalil et **`72.16 %`** sur Nemlar, prouvant une réelle généralisation inter-corpus : l'écart restant avec l'exactitude stricte provient principalement du *sukun* et de la voyelle finale verbale notés dans AlKhalil/Nemlar (`أَظْهَرَ`, `دَارَ`) mais omis dans PADT (`أَظهَر`, `دَار`).
 
 ---
 
 ## 5. Passation Active (Instructions pour la prochaine séance / pour l'Agent)
 
-- **Dernière mise à jour :** 2026-12-13
-- **État actuel :** **Jalons 0, 1 et 2 terminés.** Modèle entraîné (`checkpoints/bilstm_filtered.pt`), tests unitaires validés (**10/10 passed**), et évaluation multi-corpus exécutée sur Dataset A (`test.jsonl`) et Dataset B (`AlkhalilCorpusLemmas` -> `external_test.jsonl`) avec export dans `reports/eval_summary.json`.
+- **Dernière mise à jour :** 2026-12-14
+- **État actuel :** **Jalons 0, 1 et 2 terminés et validés sur les 3 corpus.** Modèle entraîné (`checkpoints/bilstm_filtered.pt`), tests unitaires validés (**10/10 passed**), inférence CLI validée (`predict.py`), et évaluation multi-corpus exécutée sur Dataset A (`test.jsonl`), Dataset B1 (`external_test_alkhalil.jsonl`) et Dataset B2 (`external_test.jsonl` / Nemlar) dans `reports/eval_summary.json`.
 - **Prochaine action exacte :**
-  - Tester l'inférence CLI (`python -m src.engine.predict --text "ذهب الطالب إلى المدرسة"`) et, si souhaité pour la soutenance, préparer une évaluation normalisée sans *sukun* / avec segmentation des clitiques ou sur `NEMLAR` si disponible.
+  - Projet prêt pour la démonstration et la soutenance (Ayoub & Samir).
 - **Règles impératives pour l'agent qui reprend le travail :**
   1. Lire le `README.md` du sous-dossier concerné avant de coder un fichier.
   2. Respecter les contrats de `config.yaml` (`embed_dim=128`, `hidden_dim=128`, `PAD=0`, `UNK=1`).

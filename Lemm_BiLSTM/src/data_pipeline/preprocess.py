@@ -159,39 +159,54 @@ def preprocess_all(
     cfg: ProjectConfig | None = None,
     *,
     dataset_b: str = "nemlar",
+    only_dataset_b: bool = False,
 ) -> dict[str, int]:
-    """Exécute le prétraitement complet Dataset A (train/dev/test) et Dataset B."""
+    """Exécute le prétraitement Dataset A (train/dev/test) et Dataset B (nemlar/alkhalil/both)."""
     config = cfg or load_config()
-    raw_paths = download_ud_padt(config)
     counts: dict[str, int] = {}
 
-    for split in PADT_FILES:
-        records = parse_conllu_file(raw_paths[split])
-        out_path = config.paths.processed_dir / f"{split}.jsonl"
-        counts[split] = save_jsonl(records, out_path)
-        n_tokens = sum(len(r["tokens_norm"]) for r in records)
-        print(f"[preprocess] {split}: {counts[split]} phrases, {n_tokens} tokens -> {out_path}")
+    if not only_dataset_b:
+        raw_paths = download_ud_padt(config)
+        for split in PADT_FILES:
+            records = parse_conllu_file(raw_paths[split])
+            out_path = config.paths.processed_dir / f"{split}.jsonl"
+            counts[split] = save_jsonl(records, out_path)
+            n_tokens = sum(len(r["tokens_norm"]) for r in records)
+            print(f"[preprocess] {split}: {counts[split]} phrases, {n_tokens} tokens -> {out_path}")
 
     dataset_b_choice = dataset_b.lower().strip()
     if dataset_b_choice == "none":
         return counts
 
     dataset_root = config.project_root.parent / "Dataset"
-    if dataset_b_choice == "nemlar":
-        ext_records = parse_nemlar_dir(dataset_root / "Nemlar")
-    elif dataset_b_choice == "alkhalil":
-        parquet_path = dataset_root / "AlkhalilCorpusLemmas" / "data" / "train-00000-of-00001.parquet"
-        ext_records = parse_alkhalil_parquet(parquet_path)
-    else:
-        raise ValueError(f"Dataset B non supporté : {dataset_b}. Choisir nemlar, alkhalil ou none.")
+    targets: list[tuple[str, str, list[dict[str, list[str]]]]] = []
 
-    ext_path = config.paths.processed_dir / "external_test.jsonl"
-    counts["external_test"] = save_jsonl(ext_records, ext_path)
-    ext_tokens = sum(len(r["tokens_norm"]) for r in ext_records)
-    print(
-        f"[preprocess] external_test ({dataset_b_choice}): "
-        f"{counts['external_test']} phrases, {ext_tokens} tokens -> {ext_path}"
-    )
+    if dataset_b_choice in ("nemlar", "both"):
+        nemlar_records = parse_nemlar_dir(dataset_root / "Nemlar")
+        targets.append(("external_test", "external_test.jsonl", nemlar_records))
+
+    if dataset_b_choice == "alkhalil":
+        parquet_path = dataset_root / "AlkhalilCorpusLemmas" / "data" / "train-00000-of-00001.parquet"
+        alkhalil_records = parse_alkhalil_parquet(parquet_path)
+        targets.append(("external_test_alkhalil", "external_test.jsonl", alkhalil_records))
+    elif dataset_b_choice == "both":
+        parquet_path = dataset_root / "AlkhalilCorpusLemmas" / "data" / "train-00000-of-00001.parquet"
+        alkhalil_records = parse_alkhalil_parquet(parquet_path)
+        targets.append(("external_test_alkhalil", "external_test_alkhalil.jsonl", alkhalil_records))
+    elif dataset_b_choice != "nemlar":
+        raise ValueError(
+            f"Dataset B non supporté : {dataset_b}. Choisir nemlar, alkhalil, both ou none."
+        )
+
+    for key, filename, ext_records in targets:
+        ext_path = config.paths.processed_dir / filename
+        counts[key] = save_jsonl(ext_records, ext_path)
+        ext_tokens = sum(len(r["tokens_norm"]) for r in ext_records)
+        print(
+            f"[preprocess] {key} ({filename}): "
+            f"{counts[key]} phrases, {ext_tokens} tokens -> {ext_path}"
+        )
+
     return counts
 
 
@@ -199,12 +214,17 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Prétraitement Dataset A (PADT) & Dataset B")
     parser.add_argument(
         "--dataset-b",
-        choices=["nemlar", "alkhalil", "none"],
+        choices=["nemlar", "alkhalil", "both", "none"],
         default="nemlar",
-        help="Corpus externe pour external_test.jsonl (défaut: nemlar)",
+        help="Corpus externe(s) à préparer (défaut: nemlar ; 'both' garde Nemlar + Alkhalil)",
+    )
+    parser.add_argument(
+        "--only-dataset-b",
+        action="store_true",
+        help="Ne prétraite que le Dataset B sans régénérer train/dev/test.jsonl",
     )
     args = parser.parse_args()
-    preprocess_all(dataset_b=args.dataset_b)
+    preprocess_all(dataset_b=args.dataset_b, only_dataset_b=args.only_dataset_b)
 
 
 if __name__ == "__main__":

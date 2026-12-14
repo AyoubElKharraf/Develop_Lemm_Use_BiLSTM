@@ -12,8 +12,9 @@ from typing import Any
 import torch
 from torch.utils.data import DataLoader
 
+from src.core.arabic_utils import remove_tashkeel
 from src.core.config import ProjectConfig, load_config, resolve_device
-from src.data_pipeline.dataset import LemmaDataset, pad_collate_fn
+from src.data_pipeline.dataset import LemmaDataset, pad_collate_fn, resolve_lmor_candidates
 from src.models import BiLSTMFiltered
 
 
@@ -45,9 +46,10 @@ def _build_token_property_masks(
     for i in range(batch_size):
         tokens_norm = dataset.records[start_idx + i]["tokens_norm"][: dataset.max_seq_len]
         for pos, tok_norm in enumerate(tokens_norm):
-            candidates = dataset.lmor.get(tok_norm, [])
-            valid_ids = [cid for cid in candidates if 0 <= cid < dataset.vocab_lemmas_size]
-            if not valid_ids:
+            valid_ids, is_fallback = resolve_lmor_candidates(
+                tok_norm, dataset.lmor, dataset.vocab_lemmas_size
+            )
+            if is_fallback:
                 fallback_mask[i, pos] = True
             elif len(valid_ids) > 1:
                 ambiguous_mask[i, pos] = True
@@ -71,9 +73,15 @@ def evaluate_split(
         collate_fn=collate,
     )
 
+    vocab_lemmas = json.loads(
+        (cfg.paths.artifacts_dir / "vocab_lemmas.json").read_text(encoding="utf-8")
+    )
+    id2lemma: dict[str, str] = vocab_lemmas["id2token"]
+
     model.eval()
     total_tokens = 0
     correct_tokens = 0
+    normalized_correct_tokens = 0
     ambiguous_tokens = 0
     ambiguous_correct = 0
     fallback_tokens = 0
@@ -107,6 +115,14 @@ def evaluate_split(
             total_tokens += int(attention_mask.sum().item())
             correct_tokens += int(is_correct.sum().item())
 
+            for i in range(bsz):
+                gold_lemmas = dataset.records[offset - bsz + i]["lemmas"][: dataset.max_seq_len]
+                pred_row = preds[i].tolist()
+                for pos, gold_lem in enumerate(gold_lemmas):
+                    pred_lem = id2lemma.get(str(pred_row[pos]), "")
+                    if remove_tashkeel(pred_lem) == remove_tashkeel(gold_lem):
+                        normalized_correct_tokens += 1
+
             amb_valid = ambiguous_mask & attention_mask
             ambiguous_tokens += int(amb_valid.sum().item())
             ambiguous_correct += int((is_correct & amb_valid).sum().item())
@@ -115,6 +131,9 @@ def evaluate_split(
             fallback_tokens += int(fb_valid.sum().item())
 
     accuracy = (100.0 * correct_tokens / total_tokens) if total_tokens else 0.0
+    normalized_accuracy = (
+        (100.0 * normalized_correct_tokens / total_tokens) if total_tokens else 0.0
+    )
     error_rate = (100.0 - accuracy) if total_tokens else 0.0
     ambiguous_accuracy = (
         (100.0 * ambiguous_correct / ambiguous_tokens) if ambiguous_tokens else 0.0
@@ -128,6 +147,7 @@ def evaluate_split(
         "total_tokens": total_tokens,
         "correct_tokens": correct_tokens,
         "accuracy": round(accuracy, 2),
+        "normalized_accuracy": round(normalized_accuracy, 2),
         "error_rate": round(error_rate, 2),
         "ambiguous_tokens": ambiguous_tokens,
         "ambiguous_correct": ambiguous_correct,
@@ -180,6 +200,11 @@ def evaluate_all(
     dataset_a_metrics = evaluate_split(model, "test.jsonl", config, device)
     dataset_b_metrics = evaluate_split(model, "external_test.jsonl", config, device)
 
+    evaluated_splits: list[tuple[str, dict[str, float | int | str]]] = [
+        ("Dataset A (test.jsonl)", dataset_a_metrics),
+        ("Dataset B (external_test.jsonl)", dataset_b_metrics),
+    ]
+
     summary: dict[str, Any] = {
         "model": "BiLSTMFiltered",
         "checkpoint": str(ckpt_path),
@@ -189,6 +214,12 @@ def evaluate_all(
         "dataset_a_test": dataset_a_metrics,
         "dataset_b_external_test": dataset_b_metrics,
     }
+
+    alkhalil_path = config.paths.processed_dir / "external_test_alkhalil.jsonl"
+    if alkhalil_path.is_file():
+        alkhalil_metrics = evaluate_split(model, "external_test_alkhalil.jsonl", config, device)
+        summary["dataset_b_alkhalil_test"] = alkhalil_metrics
+        evaluated_splits.append(("Dataset B2 (external_test_alkhalil.jsonl)", alkhalil_metrics))
 
     report_path = (
         Path(output_path)
@@ -201,12 +232,10 @@ def evaluate_all(
         encoding="utf-8",
     )
 
-    for label, metrics in (
-        ("Dataset A (test.jsonl)", dataset_a_metrics),
-        ("Dataset B (external_test.jsonl)", dataset_b_metrics),
-    ):
+    for label, metrics in evaluated_splits:
         print(
-            f"[evaluate] {label} | acc={metrics['accuracy']:.2f}% | "
+            f"[evaluate] {label} | acc={metrics['accuracy']:.2f}% "
+            f"(norm={metrics['normalized_accuracy']:.2f}%) | "
             f"err={metrics['error_rate']:.2f}% | amb_acc={metrics['ambiguous_accuracy']:.2f}% | "
             f"fallback={metrics['fallback_rate']:.2f}% | speed={metrics['tokens_per_sec']:.1f} mots/s"
         )

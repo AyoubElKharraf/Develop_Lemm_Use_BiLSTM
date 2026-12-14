@@ -9,6 +9,7 @@ from typing import Any
 import torch
 from torch.utils.data import Dataset
 
+from src.core.arabic_utils import generate_clitic_candidates
 from src.core.config import ProjectConfig
 
 
@@ -20,6 +21,36 @@ def _load_json_dict(source: str | Path | dict[str, Any]) -> dict[str, Any]:
         raise FileNotFoundError(f"Fichier JSON introuvable : {path}")
     with path.open("r", encoding="utf-8") as handle:
         return json.load(handle)
+
+
+def resolve_lmor_candidates(
+    tok_norm: str,
+    lmor: dict[str, list[int]],
+    vocab_lemmas_size: int,
+) -> tuple[list[int], bool]:
+    """Résout les IDs candidats dans L_mor (direct puis sans proclitiques).
+
+    Retourne ``(valid_ids, is_fallback)`` où ``is_fallback`` vaut ``True`` uniquement
+    si aucune variante morphologique n'est trouvée dans ``lmor``.
+    """
+    for cand in generate_clitic_candidates(tok_norm):
+        raw_ids = lmor.get(cand, [])
+        valid_ids = [cid for cid in raw_ids if 0 <= cid < vocab_lemmas_size]
+        if valid_ids:
+            return valid_ids, False
+    return [], True
+
+
+def resolve_word_id(
+    tok_norm: str,
+    word2id: dict[str, int],
+    unk_id: int,
+) -> int:
+    """Résout l'ID d'un mot dans V_m (direct puis sans proclitiques avant <UNK>)."""
+    for cand in generate_clitic_candidates(tok_norm):
+        if cand in word2id:
+            return word2id[cand]
+    return unk_id
 
 
 def build_candidate_mask(
@@ -35,9 +66,8 @@ def build_candidate_mask(
     fallback_count = 0
 
     for idx, tok_norm in enumerate(tokens_norm):
-        candidates = lmor.get(tok_norm, [])
-        valid_ids = [cid for cid in candidates if 0 <= cid < vocab_lemmas_size]
-        if valid_ids:
+        valid_ids, is_fallback = resolve_lmor_candidates(tok_norm, lmor, vocab_lemmas_size)
+        if not is_fallback:
             mask[0, idx, valid_ids] = True
         else:
             mask[0, idx, :] = True
@@ -129,9 +159,9 @@ class LemmaDataset(Dataset[dict[str, Any]]):
         target_len = self.max_seq_len if self.pad_to_max_len else seq_len
         pad_len = target_len - seq_len
 
-        word_ids_list = [self.word2id.get(tok, self.unk_id) for tok in tokens_norm] + [
-            self.pad_id
-        ] * pad_len
+        word_ids_list = [
+            resolve_word_id(tok, self.word2id, self.unk_id) for tok in tokens_norm
+        ] + [self.pad_id] * pad_len
         lemma_ids_list = [self.lemma2id.get(lem, self.unk_id) for lem in lemmas] + [
             self.pad_id
         ] * pad_len
@@ -143,9 +173,10 @@ class LemmaDataset(Dataset[dict[str, Any]]):
         ambiguous_count = 0
 
         for pos, tok_norm in enumerate(tokens_norm):
-            candidates = self.lmor.get(tok_norm, [])
-            valid_ids = [cid for cid in candidates if 0 <= cid < self.vocab_lemmas_size]
-            if valid_ids:
+            valid_ids, is_fallback = resolve_lmor_candidates(
+                tok_norm, self.lmor, self.vocab_lemmas_size
+            )
+            if not is_fallback:
                 candidate_mask[pos, :] = False
                 candidate_mask[pos, valid_ids] = True
                 if len(valid_ids) > 1:
@@ -173,9 +204,10 @@ class LemmaDataset(Dataset[dict[str, Any]]):
         for rec in self.records:
             for tok_norm in rec["tokens_norm"][: self.max_seq_len]:
                 total_tokens += 1
-                candidates = self.lmor.get(tok_norm, [])
-                valid_ids = [cid for cid in candidates if 0 <= cid < self.vocab_lemmas_size]
-                if not valid_ids:
+                valid_ids, is_fallback = resolve_lmor_candidates(
+                    tok_norm, self.lmor, self.vocab_lemmas_size
+                )
+                if is_fallback:
                     fallback_tokens += 1
                 elif len(valid_ids) > 1:
                     ambiguous_tokens += 1

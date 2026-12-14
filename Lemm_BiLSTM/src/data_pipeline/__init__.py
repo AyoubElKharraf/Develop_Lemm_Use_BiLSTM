@@ -5,6 +5,8 @@ from .dataset import (
     LemmaDataset,
     build_candidate_mask,
     pad_collate_fn,
+    resolve_lmor_candidates,
+    resolve_word_id,
 )
 from .download_data import PADT_FILES, download_ud_padt
 from .preprocess import (
@@ -27,4 +29,6 @@ __all__ = [
     "ArabicLemmaDataset",
     "build_candidate_mask",
     "pad_collate_fn",
+    "resolve_lmor_candidates",
+    "resolve_word_id",
 ]

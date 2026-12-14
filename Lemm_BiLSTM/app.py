@@ -11,7 +11,7 @@ import torch
 
 from src.core.arabic_utils import normalize_arabic
 from src.core.config import ProjectConfig, load_config, resolve_device
-from src.data_pipeline.dataset import build_candidate_mask
+from src.data_pipeline.dataset import build_candidate_mask, resolve_lmor_candidates, resolve_word_id
 from src.engine.predict import _load_artifacts
 from src.models import BiLSTMFiltered
 
@@ -93,7 +93,7 @@ def lemmatize_to_records(
 
     unk_id = cfg.data.unk_token_id
     word_ids = torch.tensor(
-        [[word2id.get(tok, unk_id) for tok in tokens_norm]],
+        [[resolve_word_id(tok, word2id, unk_id) for tok in tokens_norm]],
         dtype=torch.long,
         device=device,
     )
@@ -111,7 +111,7 @@ def lemmatize_to_records(
         zip(raw_tokens, tokens_norm, best_ids[0].tolist(), best_probs[0].tolist()),
         start=1,
     ):
-        candidates = [cid for cid in lmor.get(tok_norm, []) if 0 <= cid < vocab_lemmas_size]
+        candidates, _ = resolve_lmor_candidates(tok_norm, lmor, vocab_lemmas_size)
         rows.append(
             {
                 "#": idx,

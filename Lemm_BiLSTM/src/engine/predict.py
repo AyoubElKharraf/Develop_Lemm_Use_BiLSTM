@@ -10,7 +10,7 @@ import torch
 
 from src.core.arabic_utils import normalize_arabic
 from src.core.config import ProjectConfig, load_config, resolve_device
-from src.data_pipeline.dataset import build_candidate_mask
+from src.data_pipeline.dataset import build_candidate_mask, resolve_word_id
 
 
 def _load_artifacts(
@@ -85,7 +85,7 @@ def predict_sentence(
     tokens_norm = [normalize_arabic(tok) for tok in raw_tokens]
     unk_id = config.data.unk_token_id
     word_ids = torch.tensor(
-        [[word2id.get(tok, unk_id) for tok in tokens_norm]],
+        [[resolve_word_id(tok, word2id, unk_id) for tok in tokens_norm]],
         dtype=torch.long,
         device=device,
     )
