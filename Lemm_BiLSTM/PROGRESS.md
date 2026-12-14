@@ -60,7 +60,7 @@
 ## 4. Checklist Jalon 2 — Exécution & Résultats Expérimentaux
 
 - [x] `pytest tests/test_data_and_mask.py -v` passe à 100 % (8/8 tests)
-- [x] `pytest tests/test_models.py -v` passe à 100 % (5/5 tests)
+- [x] `pytest tests/test_models.py -v` passe à 100 % (6/6 tests)
 - [x] Données générées (`train.jsonl`, `dev.jsonl`, `test.jsonl`, `external_test.jsonl`, `external_test_alkhalil.jsonl`, `diagnostic_test.jsonl`)
 - [x] Artefacts générés (`vocab_words.json`, `vocab_lemmas.json`, `lmor.json`)
 - [x] Entraînement terminé -> `checkpoints/bilstm_filtered.pt`
@@ -83,7 +83,7 @@
 ## 5. Passation Active (Instructions pour la prochaine séance / pour l'Agent)
 
 - **Dernière mise à jour :** 2026-12-14
-- **État actuel :** **Jalons 0, 1 et 2 terminés et validés sur les 3 corpus.** Modèle entraîné (`checkpoints/bilstm_filtered.pt`), tests unitaires validés (**13/13 passed**), inférence CLI (`predict.py` avec séparation ponctuation + repli proclitiques/enclitiques) et interface Streamlit (`app.py` à 2 onglets avec comparaison/graphiques des 3 jeux de test) validées, évaluation multi-corpus exportée dans `reports/eval_summary.json` (`evaluate.py --show-only` pour affichage tableau + barres ASCII). Option `morphology.use_external_analyzer` (`RuntimeMorphResolver` avec cache local, filtrage strict sur $V_l$ et repli gracieux si `camel-tools` absent) prête dans `config.yaml` (désactivée par défaut pour préserver la baseline).
+- **État actuel :** **Jalons 0, 1 et 2 terminés et validés sur les 3 corpus.** Modèle entraîné (`checkpoints/bilstm_filtered.pt`), tests unitaires validés (**14/14 passed**), inférence CLI (`predict.py --inspect-oov` avec séparation ponctuation + repli proclitiques/enclitiques) et interface Streamlit (`app.py` à 2 onglets avec résumé OOV, comparaison/graphiques des 3 jeux de test et inspection rapide d'erreurs) validées, évaluation multi-corpus exportée dans `reports/eval_summary.json` (`evaluate.py --show-only` et `--inspect-errors`). Option `morphology.use_external_analyzer` (`RuntimeMorphResolver` avec cache local, filtrage strict sur $V_l$ et repli gracieux si `camel-tools` absent) prête dans `config.yaml` (désactivée par défaut pour préserver la baseline).
 - **Perspectives d'amélioration :**
   1. Installer `camel-tools` (ou brancher un cache complet AlKhalil Morpho Sys 2) et activer `use_external_analyzer: true` pour réduire le fallback OOV sans fuite.
   2. Ajouter un encodeur sous-lexical par caractères (`Char-CNN` / `Char-BiLSTM`) pour les mots OOV absents de $V_m$.

@@ -322,6 +322,162 @@ def format_comparison_report(summary: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def inspect_split_errors(
+    split_filename: str,
+    cfg: ProjectConfig | None = None,
+    *,
+    limit_errors: int = 15,
+    max_sentences: int = 200,
+    checkpoint_path: str | Path | None = None,
+) -> dict[str, Any]:
+    """Inspecte rapidement un échantillon d'erreurs sur un split sans recalculer tout le corpus."""
+    config = cfg or load_config(create_dirs=False, apply_seed=False)
+    device = torch.device(resolve_device(config.training.device))
+
+    ckpt_path = (
+        Path(checkpoint_path)
+        if checkpoint_path is not None
+        else config.paths.checkpoints_dir / "bilstm_filtered.pt"
+    )
+    if not ckpt_path.is_file():
+        raise FileNotFoundError(
+            f"Checkpoint introuvable : {ckpt_path}. Entraînez d'abord le modèle (`python -m src.engine.train`)."
+        )
+
+    vocab_words_size, vocab_lemmas_size = _load_vocab_sizes(config)
+    vocab_lemmas_data = json.loads(
+        (config.paths.artifacts_dir / "vocab_lemmas.json").read_text(encoding="utf-8")
+    )
+    id2lemma: dict[str, str] = vocab_lemmas_data["id2token"]
+    lemma2id: dict[str, int] = vocab_lemmas_data["token2id"]
+    external_resolver = build_runtime_resolver(config, lemma2id)
+
+    state = torch.load(ckpt_path, map_location=device)
+    model_state = state.get("model_state_dict", state) if isinstance(state, dict) else state
+    ckpt_model_cfg = state.get("model_config", {}) if isinstance(state, dict) else {}
+
+    model = BiLSTMFiltered(
+        vocab_words_size=vocab_words_size,
+        vocab_lemmas_size=vocab_lemmas_size,
+        embed_dim=int(ckpt_model_cfg.get("embed_dim", config.model.embed_dim)),
+        hidden_dim=int(ckpt_model_cfg.get("hidden_dim", config.model.hidden_dim)),
+        dropout=float(ckpt_model_cfg.get("dropout", config.model.dropout)),
+        padding_idx=config.data.pad_token_id,
+        bidirectional=bool(ckpt_model_cfg.get("bidirectional", config.model.bidirectional)),
+    ).to(device)
+    model.load_state_dict(model_state)
+    model.eval()
+
+    dataset = LemmaDataset.from_config(
+        split_filename, config, pad_to_max_len=False, external_resolver=external_resolver
+    )
+
+    errors: list[dict[str, Any]] = []
+    inspected_sentences = 0
+    inspected_tokens = 0
+    tashkeel_only_errors = 0
+    oov_fallback_errors = 0
+    lmor_choice_errors = 0
+
+    limit = max(1, limit_errors)
+    sent_cap = min(len(dataset), max(1, max_sentences))
+
+    with torch.no_grad():
+        for idx in range(sent_cap):
+            rec = dataset.records[idx]
+            item = dataset[idx]
+            word_ids = item["word_ids"].unsqueeze(0).to(device)
+            cand_mask = item["candidate_mask"].unsqueeze(0).to(device)
+            lengths = torch.tensor([item["seq_len"]], dtype=torch.long)
+
+            logits = model(word_ids, cand_mask, lengths=lengths)
+            probs = torch.softmax(logits, dim=-1)
+            best_probs, best_ids = probs.max(dim=-1)
+
+            inspected_sentences += 1
+            tokens_norm = rec["tokens_norm"][: dataset.max_seq_len]
+            gold_lemmas = rec["lemmas"][: dataset.max_seq_len]
+
+            for tok_norm, gold_lem, pred_id, prob in zip(
+                tokens_norm, gold_lemmas, best_ids[0].tolist(), best_probs[0].tolist()
+            ):
+                inspected_tokens += 1
+                pred_lem = id2lemma.get(str(pred_id), config.data.unk_lemma)
+                if pred_lem == gold_lem:
+                    continue
+
+                valid_ids, is_fallback = resolve_lmor_candidates(
+                    tok_norm,
+                    dataset.lmor,
+                    dataset.vocab_lemmas_size,
+                    external_resolver=external_resolver,
+                )
+                if remove_tashkeel(pred_lem) == remove_tashkeel(gold_lem):
+                    error_type = "Écart vocalisation (tashkeel)"
+                    tashkeel_only_errors += 1
+                elif is_fallback:
+                    error_type = "OOV (repli)"
+                    oov_fallback_errors += 1
+                else:
+                    error_type = "Erreur L_mor / contexte"
+                    lmor_choice_errors += 1
+
+                if len(errors) < limit:
+                    errors.append(
+                        {
+                            "token_norm": tok_norm,
+                            "expected_lemma": gold_lem,
+                            "predicted_lemma": pred_lem,
+                            "prob": round(float(prob), 4),
+                            "in_lmor": not is_fallback,
+                            "is_fallback": is_fallback,
+                            "n_candidates": 0 if is_fallback else len(valid_ids),
+                            "error_type": error_type,
+                        }
+                    )
+
+            if len(errors) >= limit:
+                break
+
+    return {
+        "split": split_filename,
+        "inspected_sentences": inspected_sentences,
+        "inspected_tokens": inspected_tokens,
+        "errors": errors,
+        "tashkeel_only_errors": tashkeel_only_errors,
+        "oov_fallback_errors": oov_fallback_errors,
+        "lmor_choice_errors": lmor_choice_errors,
+    }
+
+
+def format_error_inspection(report: dict[str, Any]) -> str:
+    """Formate le tableau d'inspection d'erreurs pour la CLI."""
+    errors = report.get("errors", [])
+    lines = [
+        f"=== Inspection d'erreurs : {report['split']} "
+        f"({report['inspected_sentences']} phrases, {report['inspected_tokens']} tokens) ===",
+        f"Répartition : Vocalisation={report['tashkeel_only_errors']} | "
+        f"OOV (repli)={report['oov_fallback_errors']} | L_mor/contexte={report['lmor_choice_errors']}",
+        "",
+    ]
+    if not errors:
+        lines.append("Aucune erreur détectée sur l'échantillon.")
+        return "\n".join(lines)
+
+    lines.append(
+        f"{'Mot norm.':<16} | {'Attendu':<14} | {'Prédit':<14} | {'Proba':>7} | {'Statut':<12} | {'Type erreur'}"
+    )
+    lines.append("-" * 96)
+    for err in errors:
+        statut = "OOV (repli)" if err["is_fallback"] else f"L_mor ({err['n_candidates']})"
+        lines.append(
+            f"{str(err['token_norm']):<16} | {str(err['expected_lemma']):<14} | "
+            f"{str(err['predicted_lemma']):<14} | {float(err['prob']):>7.4f} | "
+            f"{statut:<12} | {err['error_type']}"
+        )
+    return "\n".join(lines)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Évaluation multi-corpus du BiLSTM Filtré")
     parser.add_argument("--config", type=str, default=None, help="Chemin vers config.yaml")
@@ -332,9 +488,39 @@ def main() -> None:
         action="store_true",
         help="Affiche directement le comparatif et les barres ASCII depuis reports/eval_summary.json",
     )
+    parser.add_argument(
+        "--inspect-errors",
+        nargs="?",
+        const="test.jsonl",
+        default=None,
+        help="Inspecte un échantillon d'erreurs sur un split (ex. test.jsonl, external_test.jsonl, external_test_alkhalil.jsonl)",
+    )
+    parser.add_argument(
+        "--limit-errors",
+        type=int,
+        default=15,
+        help="Nombre maximal d'erreurs affichées avec --inspect-errors (défaut: 15)",
+    )
+    parser.add_argument(
+        "--max-sentences",
+        type=int,
+        default=200,
+        help="Nombre maximal de phrases scannées avec --inspect-errors (défaut: 200)",
+    )
     args = parser.parse_args()
 
     cfg = load_config(args.config)
+    if args.inspect_errors is not None:
+        report = inspect_split_errors(
+            args.inspect_errors,
+            cfg,
+            limit_errors=args.limit_errors,
+            max_sentences=args.max_sentences,
+            checkpoint_path=args.checkpoint,
+        )
+        print(format_error_inspection(report))
+        return
+
     if args.show_only:
         report_path = Path(args.output) if args.output else cfg.paths.reports_dir / "eval_summary.json"
         if not report_path.is_file():

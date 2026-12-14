@@ -9,8 +9,8 @@ import torch
 import torch.nn as nn
 
 from src.core.config import DataConfig, ModelConfig, PathsConfig, ProjectConfig, TrainingConfig
-from src.engine.evaluate import evaluate_all
-from src.engine.predict import predict_sentence
+from src.engine.evaluate import evaluate_all, inspect_split_errors
+from src.engine.predict import predict_sentence, predict_sentence_detailed
 from src.engine.train import train
 from src.models import BiLSTMFiltered
 
@@ -257,4 +257,75 @@ def test_train_and_evaluate_end_to_end(tmp_path: Path) -> None:
     assert eval_summary["dataset_b_external_test"]["total_tokens"] == 2
     assert eval_summary["dataset_b_external_test"]["fallback_tokens"] == 1
     assert eval_summary["dataset_b_external_test"]["fallback_rate"] == 50.0
+
+
+def test_predict_detailed_and_error_inspection(tmp_path: Path) -> None:
+    paths = PathsConfig(
+        raw_dir=tmp_path / "data" / "raw",
+        processed_dir=tmp_path / "data" / "processed",
+        artifacts_dir=tmp_path / "artifacts",
+        checkpoints_dir=tmp_path / "checkpoints",
+        reports_dir=tmp_path / "reports",
+    )
+    paths.ensure_dirs()
+
+    vocab_words = {
+        "token2id": {"<PAD>": 0, "<UNK>": 1, "ذهب": 2, "الطالب": 3},
+        "id2token": {"0": "<PAD>", "1": "<UNK>", "2": "ذهب", "3": "الطالب"},
+    }
+    vocab_lemmas = {
+        "token2id": {"<PAD>": 0, "<UNK>": 1, "ذَهَبَ": 2, "ذِهَاب": 3, "طَالِب": 4},
+        "id2token": {"0": "<PAD>", "1": "<UNK>", "2": "ذَهَبَ", "3": "ذِهَاب", "4": "طَالِب"},
+    }
+    lmor = {"ذهب": [2, 3], "الطالب": [4]}
+
+    (paths.artifacts_dir / "vocab_words.json").write_text(
+        json.dumps(vocab_words, ensure_ascii=False), encoding="utf-8"
+    )
+    (paths.artifacts_dir / "vocab_lemmas.json").write_text(
+        json.dumps(vocab_lemmas, ensure_ascii=False), encoding="utf-8"
+    )
+    (paths.artifacts_dir / "lmor.json").write_text(
+        json.dumps(lmor, ensure_ascii=False), encoding="utf-8"
+    )
+
+    model = BiLSTMFiltered(
+        vocab_words_size=4,
+        vocab_lemmas_size=5,
+        embed_dim=16,
+        hidden_dim=8,
+        dropout=0.0,
+        padding_idx=0,
+    )
+    ckpt_path = paths.checkpoints_dir / "bilstm_filtered.pt"
+    torch.save({"model_state_dict": model.state_dict()}, ckpt_path)
+
+    cfg = ProjectConfig(
+        model=ModelConfig(embed_dim=16, hidden_dim=8, dropout=0.0, bidirectional=True),
+        training=TrainingConfig(device="cpu"),
+        data=DataConfig(max_seq_len=8),
+        paths=paths,
+        project_root=tmp_path,
+    )
+
+    details = predict_sentence_detailed("ذهب الطالب كلمة_غريبة", cfg=cfg, checkpoint_path=ckpt_path)
+    assert len(details) == 3
+    assert details[0]["is_ambiguous"] is True and details[0]["is_fallback"] is False
+    assert details[1]["is_ambiguous"] is False and details[1]["status"] == "Unique (L_mor)"
+    assert details[2]["is_fallback"] is True and details[2]["status"] == "OOV (repli)"
+
+    # Split avec écart de vocalisation ("طالب" sans tashkeel vs "طَالِب") et OOV
+    (paths.processed_dir / "diag.jsonl").write_text(
+        json.dumps(
+            {"tokens_norm": ["الطالب", "كلمة_غريبة"], "lemmas": ["طالب", "خَارِج"]},
+            ensure_ascii=False,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    report = inspect_split_errors("diag.jsonl", cfg, limit_errors=2, checkpoint_path=ckpt_path)
+    assert report["inspected_sentences"] == 1
+    assert len(report["errors"]) == 2
+    assert report["tashkeel_only_errors"] == 1
+    assert report["oov_fallback_errors"] == 1
 

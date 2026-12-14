@@ -10,7 +10,7 @@ import torch
 
 from src.core.arabic_utils import normalize_arabic, tokenize_for_inference
 from src.core.config import ProjectConfig, load_config, resolve_device
-from src.data_pipeline.dataset import build_candidate_mask, resolve_word_id
+from src.data_pipeline.dataset import build_candidate_mask, resolve_lmor_candidates, resolve_word_id
 from src.morphology.morph_analyzer import build_runtime_resolver
 
 
@@ -33,13 +33,13 @@ def _load_artifacts(
     return vocab_words["token2id"], vocab_lemmas["id2token"], lmor
 
 
-def predict_sentence(
+def predict_sentence_detailed(
     text: str,
     *,
     cfg: ProjectConfig | None = None,
     checkpoint_path: str | Path | None = None,
-) -> list[tuple[str, str, float]]:
-    """Prédit (mot_original, lemme_vocalisé, probabilité) pour chaque mot d'une phrase."""
+) -> list[dict[str, object]]:
+    """Prédit chaque mot avec statut L_mor (Unique / Ambigu / OOV repli) et confiance."""
     config = cfg or load_config()
     device = resolve_device(config.training.device)
 
@@ -105,25 +105,90 @@ def predict_sentence(
         probs = torch.softmax(logits, dim=-1)
         best_probs, best_ids = probs.max(dim=-1)
 
-    predictions: list[tuple[str, str, float]] = []
-    for raw_tok, pred_id, prob in zip(
-        raw_tokens, best_ids[0].tolist(), best_probs[0].tolist()
+    details: list[dict[str, object]] = []
+    for raw_tok, tok_norm, pred_id, prob in zip(
+        raw_tokens, tokens_norm, best_ids[0].tolist(), best_probs[0].tolist()
     ):
+        valid_ids, is_fallback = resolve_lmor_candidates(
+            tok_norm, lmor, vocab_lemmas_size, external_resolver=external_resolver
+        )
+        n_candidates = 0 if is_fallback else len(valid_ids)
+        is_ambiguous = n_candidates > 1
+        if is_fallback:
+            status = "OOV (repli)"
+        elif is_ambiguous:
+            status = f"Ambigu ({n_candidates} cand.)"
+        else:
+            status = "Unique (L_mor)"
+
         lemma_pred = id2lemma.get(str(pred_id), config.data.unk_lemma)
-        predictions.append((raw_tok, lemma_pred, float(prob)))
+        details.append(
+            {
+                "token": raw_tok,
+                "token_norm": tok_norm,
+                "lemma": lemma_pred,
+                "prob": float(prob),
+                "n_candidates": n_candidates,
+                "is_fallback": is_fallback,
+                "is_ambiguous": is_ambiguous,
+                "status": status,
+            }
+        )
 
-    return predictions
+    return details
 
 
-def _format_table(results: list[tuple[str, str, float]]) -> str:
-    if not results:
+def predict_sentence(
+    text: str,
+    *,
+    cfg: ProjectConfig | None = None,
+    checkpoint_path: str | Path | None = None,
+) -> list[tuple[str, str, float]]:
+    """Prédit (mot_original, lemme_vocalisé, probabilité) pour chaque mot d'une phrase."""
+    details = predict_sentence_detailed(text, cfg=cfg, checkpoint_path=checkpoint_path)
+    return [(str(d["token"]), str(d["lemma"]), float(d["prob"])) for d in details]
+
+
+def _format_table(
+    details: list[dict[str, object]],
+    *,
+    inspect_oov: bool = False,
+) -> str:
+    if not details:
         return "Aucun mot à lemmatiser."
+
+    if not inspect_oov:
+        lines = [
+            f"{'Mot':<20} | {'Lemme vocalisé':<20} | {'Probabilité':>11}",
+            "-" * 58,
+        ]
+        for d in details:
+            lines.append(f"{str(d['token']):<20} | {str(d['lemma']):<20} | {float(d['prob']):>10.4f}")
+        return "\n".join(lines)
+
     lines = [
-        f"{'Mot':<20} | {'Lemme vocalisé':<20} | {'Probabilité':>11}",
-        "-" * 58,
+        f"{'Mot':<18} | {'Lemme vocalisé':<18} | {'Proba':>8} | {'Statut L_mor'}",
+        "-" * 72,
     ]
-    for word, lemma, prob in results:
-        lines.append(f"{word:<20} | {lemma:<20} | {prob:>10.4f}")
+    for d in details:
+        lines.append(
+            f"{str(d['token']):<18} | {str(d['lemma']):<18} | "
+            f"{float(d['prob']):>7.4f} | {str(d['status'])}"
+        )
+
+    n_total = len(details)
+    oov_items = [d for d in details if bool(d["is_fallback"])]
+    amb_items = [d for d in details if bool(d["is_ambiguous"])]
+    lines.append("")
+    lines.append(
+        f"[Inspection] Tokens={n_total} | Couverts L_mor={n_total - len(oov_items)} | "
+        f"Ambigus={len(amb_items)} | OOV (repli)={len(oov_items)}"
+    )
+    if oov_items:
+        oov_summary = ", ".join(
+            f"{d['token']}->{d['lemma']} ({float(d['prob']):.4f})" for d in oov_items
+        )
+        lines.append(f"[OOV (repli)] {oov_summary}")
     return "\n".join(lines)
 
 
@@ -141,10 +206,15 @@ def main() -> None:
         default=None,
         help="Chemin optionnel vers le checkpoint .pt",
     )
+    parser.add_argument(
+        "--inspect-oov",
+        action="store_true",
+        help="Affiche le statut L_mor (Unique / Ambigu / OOV repli) et le résumé d'inspection",
+    )
     args = parser.parse_args()
 
-    results = predict_sentence(args.text, checkpoint_path=args.checkpoint)
-    print(_format_table(results))
+    details = predict_sentence_detailed(args.text, checkpoint_path=args.checkpoint)
+    print(_format_table(details, inspect_oov=args.inspect_oov))
 
 
 if __name__ == "__main__":

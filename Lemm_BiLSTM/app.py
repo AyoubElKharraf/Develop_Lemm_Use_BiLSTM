@@ -13,6 +13,7 @@ import torch
 from src.core.arabic_utils import normalize_arabic, tokenize_for_inference
 from src.core.config import ProjectConfig, load_config, resolve_device
 from src.data_pipeline.dataset import build_candidate_mask, resolve_lmor_candidates, resolve_word_id
+from src.engine.evaluate import inspect_split_errors
 from src.engine.predict import _load_artifacts
 from src.models import BiLSTMFiltered
 from src.morphology.morph_analyzer import build_runtime_resolver
@@ -207,6 +208,51 @@ def render_comparison_tab(cfg: ProjectConfig) -> None:
     ]
     st.bar_chart(chart_df)
 
+    st.divider()
+    st.subheader("Inspection rapide des erreurs & écarts (échantillon)")
+    split_options = {
+        "UD_Arabic-PADT (test.jsonl)": "test.jsonl",
+        "NEMLAR (external_test.jsonl)": "external_test.jsonl",
+        "AlKhalil (external_test_alkhalil.jsonl)": "external_test_alkhalil.jsonl",
+        "Diagnostic (diagnostic_test.jsonl)": "diagnostic_test.jsonl",
+    }
+    selected_label = st.selectbox("Corpus à inspecter :", list(split_options.keys()))
+    if st.button("Inspecter un échantillon d'erreurs (max 15)"):
+        split_file = split_options[selected_label]
+        if not (cfg.paths.processed_dir / split_file).is_file():
+            st.warning(f"Fichier introuvable : {split_file}")
+            return
+        with st.spinner("Inspection sur échantillon..."):
+            report = inspect_split_errors(
+                split_file, cfg, limit_errors=15, max_sentences=150
+            )
+        c1, c2, c3 = st.columns(3)
+        c1.metric("Écarts vocalisation (tashkeel)", report["tashkeel_only_errors"])
+        c2.metric("Erreurs OOV (repli)", report["oov_fallback_errors"])
+        c3.metric("Erreurs L_mor / contexte", report["lmor_choice_errors"])
+        if report["errors"]:
+            err_df = pd.DataFrame(report["errors"])[
+                [
+                    "token_norm",
+                    "expected_lemma",
+                    "predicted_lemma",
+                    "prob",
+                    "is_fallback",
+                    "error_type",
+                ]
+            ]
+            err_df.columns = [
+                "Mot norm.",
+                "Lemme attendu",
+                "Lemme prédit",
+                "Proba",
+                "OOV (repli)",
+                "Type d'erreur",
+            ]
+            st.dataframe(err_df, width="stretch", hide_index=True)
+        else:
+            st.success("Aucune erreur détectée sur cet échantillon.")
+
 
 def main() -> None:
     st.set_page_config(page_title="Lemmatiseur", layout="wide")
@@ -258,6 +304,29 @@ def main() -> None:
                 else:
                     df = pd.DataFrame(rows)
                     st.dataframe(df, width="stretch", hide_index=True)
+
+                    n_total = len(rows)
+                    oov_rows = [r for r in rows if r["Lexique L_mor"] == "OOV (repli)"]
+                    low_conf_rows = [
+                        r for r in rows if float(r["Probabilité (%)"]) < 50.0 and r not in oov_rows
+                    ]
+                    m1, m2, m3 = st.columns(3)
+                    m1.metric("Tokens analysés", n_total)
+                    m2.metric("Couverts par L_mor", n_total - len(oov_rows))
+                    m3.metric("Cas OOV (repli)", len(oov_rows))
+
+                    if oov_rows:
+                        oov_list = ", ".join(
+                            f"{r['Mot']} → {r['Lemme vocalisé']} ({r['Probabilité (%)']}%)"
+                            for r in oov_rows
+                        )
+                        st.warning(f"Cas OOV (repli anti-NaN) détectés : {oov_list}")
+                    if low_conf_rows:
+                        low_list = ", ".join(
+                            f"{r['Mot']} → {r['Lemme vocalisé']} ({r['Probabilité (%)']}%)"
+                            for r in low_conf_rows
+                        )
+                        st.info(f"Confiance faible (< 50 %) : {low_list}")
 
     with tab_compare:
         render_comparison_tab(cfg)
