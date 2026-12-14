@@ -2,10 +2,9 @@
 # Datasets & Corpus (lourds / sous licence)
 # ==========================================
 Dataset/
-Lemm_BiLSTM/data/raw/*
-!Lemm_BiLSTM/data/raw/.gitkeep
-Lemm_BiLSTM/data/processed/*
-!Lemm_BiLSTM/data/processed/.gitkeep
+data/
+Lemm_BiLSTM/data/raw/
+Lemm_BiLSTM/data/processed/
 *.conllu
 *.jsonl
 *.parquet

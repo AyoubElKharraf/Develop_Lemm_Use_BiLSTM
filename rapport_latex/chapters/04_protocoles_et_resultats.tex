@@ -1,0 +1,158 @@
+\chapter{Protocole Expérimental et Résultats}
+
+\section{Corpus Exploités et Statistiques Volumétriques}
+
+L'évaluation repose sur une séparation stricte entre le corpus de développement (\textbf{Dataset A}) et deux corpus externes indépendants (\textbf{Dataset B1 : \texttt{AlKhalil}} et \textbf{Dataset B2 : \texttt{NEMLAR}}), complétés par un jeu ciblé de diagnostic (\texttt{diagnostic\_test.jsonl}) :
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{5.0cm}|r|r|r|}
+\hline
+\rowcolor{PrimaryBlue}
+\textbf{\color{white} Corpus / Partition} & \textbf{\color{white} Format \& Rôle} & \textbf{\color{white} Phrases} & \textbf{\color{white} Tokens bruts} & \textbf{\color{white} Tokens $\le 57$} \\
+\hline
+\texttt{UD\_Arabic-PADT} (\texttt{train.jsonl}) & CoNLL-U --- Entraînement + $V_m$, $V_l$, $L_{\mathrm{mor}}$ & 6\,075 & 223\,732 & 197\,783 \\
+\rowcolor{RowAlt}
+\texttt{UD\_Arabic-PADT} (\texttt{dev.jsonl}) & CoNLL-U --- Validation \& checkpoint & 909 & 30\,180 & 28\,764 \\
+\texttt{UD\_Arabic-PADT} (\texttt{test.jsonl}) & CoNLL-U --- Test interne (Dataset A) & 680 & 28\,244 & 23\,262 \\
+\rowcolor{RowAlt}
+\texttt{NEMLAR} (\texttt{external\_test.jsonl}) & XML --- Test externe indépendant (Dataset B2) & 18\,387 & --- & 406\,953 \\
+\texttt{AlkhalilCorpusLemmas} (\texttt{external\_test\_alkhalil.jsonl}) & Parquet --- Test externe indépendant (Dataset B1) & 117\,710 & 900\,946 & 900\,946 \\
+\rowcolor{RowAlt}
+\texttt{Diagnostic} (\texttt{diagnostic\_test.jsonl}) & JSONL --- Cas ciblés (clitiques, OOV, ambiguïtés) & 8 & 34 & 34 \\
+\hline
+\end{tabularx}
+\caption{Volumétrie des partitions utilisées pour l'entraînement, la validation et l'évaluation multi-corpus.}
+\label{tab:datasets}
+\end{table}
+
+\section{Protocole d'Entraînement et Convergence sur \texttt{UD\_Arabic-PADT}}
+
+L'apprentissage du modèle \texttt{BiLSTMFiltered} (\texttt{src/engine/train.py}) a été conduit sur CPU avec les hyperparamètres définis dans \texttt{config.yaml} :
+\begin{itemize}
+  \item \textbf{Optimiseur et perte :} \texttt{Adam(lr=0.001)}, \texttt{nn.CrossEntropyLoss(ignore\_index=0)} ignorant le padding, et écrêtage des gradients (\texttt{grad\_clip=1.0}).
+  \item \textbf{Lots et reproductibilité :} \texttt{batch\_size=32}, troncature/padding à \texttt{max\_seq\_len=57}, graine aléatoire fixée à \texttt{seed=42}.
+  \item \textbf{Sélection du checkpoint :} le modèle sauvegardé dans \texttt{checkpoints/bilstm\_filtered.pt} contient l'historique des 3 époques enregistrées, atteignant sa meilleure exactitude de validation à l'\textbf{époque 3} (\textbf{90,14~\%} sur \texttt{dev.jsonl}, \textbf{97,69~\%} sur \texttt{train.jsonl}).
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{|c|c|c|c|c|c|}
+\hline
+\rowcolor{PrimaryBlue}
+\textbf{\color{white} Époque} & \textbf{\color{white} Train Loss} & \textbf{\color{white} Train Accuracy} & \textbf{\color{white} Dev Loss (avec $-10^9$)} & \textbf{\color{white} Dev Accuracy} & \textbf{\color{white} Checkpoint} \\
+\hline
+1 & 0,1217 & 95,29~\% & 8\,413\,294,6 & 89,85~\% & Sauvegardé \\
+\rowcolor{RowAlt}
+2 & 0,0811 & 96,89~\% & 8\,413\,294,6 & 90,10~\% & Sauvegardé \\
+3 & 0,0634 & 97,69~\% & 8\,413\,294,6 & \textbf{90,14~\%} & \textbf{Meilleur modèle} \\
+\hline
+\end{tabular}
+\caption{Historique d'entraînement et de validation extrait de \texttt{checkpoints/bilstm\_filtered.pt}.}
+\label{tab:train_history}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.90\textwidth]{figures/fig_training_curves.png}
+\caption{Courbes d'exactitude (Train vs Dev) et de perte d'entraînement sur \texttt{UD\_Arabic-PADT}.}
+\label{fig:train_curves}
+\end{figure}
+
+\paragraph{Remarque technique sur \texttt{dev\_loss} ($\approx 8{,}41 \times 10^6$).}
+Sur \texttt{train.jsonl}, chaque mot est garanti présent dans $L_{\mathrm{mor}}$ avec son lemme cible, d'où une perte faible ($0{,}0634$). Sur \texttt{dev.jsonl}, environ $0{,}84~\%$ des occurrences correspondent à des mots connus de $L_{\mathrm{mor}}$ mais annotés avec un lemme inédit en validation (ou mappé à \texttt{<UNK>=1}). Le masquage à $-10^9$ sur ces cibles hors masque contribue à hauteur de $\sim 10^9$ par token dans \texttt{CrossEntropyLoss} --- tout en restant fini (aucun \texttt{NaN} ni \texttt{inf}) --- et n'affecte pas l'exactitude par \texttt{argmax} (\textbf{90,14~\%}).
+
+\begin{tcolorbox}[colback=SoftOrange, colframe=AccentOrange, title=\textbf{Complément binôme sur l'entraînement}]
+\texttt{[À COMPLÉTER / À VÉRIFIER]} Indiquer le temps d'exécution par époque sur la machine d'entraînement de Samir Ouhmmou et préciser pourquoi l'arrêt ou la sauvegarde s'est stabilisé à 3 époques dans l'historique du checkpoint figé.
+\end{tcolorbox}
+
+\section{Résultats Multi-Corpus et Impact de la Résolution Clitique}
+
+L'évaluation (\texttt{src/engine/evaluate.py}) mesure cinq indicateurs complémentaires : l'\textbf{exactitude stricte} (\texttt{accuracy}), l'\textbf{exactitude normalisée hors \textit{tashkeel}} (\texttt{normalized\_accuracy}), l'\textbf{exactitude sur mots ambigus} ($>1$ candidat dans $L_{\mathrm{mor}}$), le \textbf{taux de fallback OOV} (\texttt{fallback\_rate}) et le \textbf{débit en mots/seconde} (\texttt{tokens\_per\_sec}). Le tableau~\ref{tab:eval_results} présente les résultats consolidés après intégration de la résolution sans clitiques (\texttt{PROGRESS.md} et \texttt{docs/rapport\_md/}).
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|r|r|r|r|r|r|r|}
+\hline
+\rowcolor{PrimaryBlue}
+\textbf{\color{white} Jeu de test} & \textbf{\color{white} Tokens} & \textbf{\color{white} Exact.} & \textbf{\color{white} Norm.} & \textbf{\color{white} Erreur} & \textbf{\color{white} Ambigus} & \textbf{\color{white} Fallback} & \textbf{\color{white} Mots/s} \\
+\hline
+\textbf{UD\_Arabic-PADT} (\texttt{test}) & 23\,262 & \textbf{91,48~\%} & \textbf{93,10~\%} & 8,52~\% & \textbf{93,18~\%} & \textbf{4,75~\%} & 8\,437,4 \\
+\rowcolor{RowAlt}
+\textbf{NEMLAR} (\texttt{external}) & 406\,953 & \textbf{29,32~\%} & \textbf{72,16~\%} & 70,68~\% & \textbf{26,98~\%} & \textbf{18,08~\%} & 3\,653,9 \\
+\textbf{AlKhalil} (\texttt{external\_alkhalil}) & 900\,946 & \textbf{37,09~\%} & \textbf{75,53~\%} & 62,91~\% & \textbf{43,97~\%} & \textbf{19,98~\%} & 2\,992,7 \\
+\rowcolor{RowAlt}
+\textbf{Diagnostic} (\texttt{diagnostic\_test}) & 34 & \textbf{79,41~\%} & \textbf{85,29~\%} & 20,59~\% & \textbf{72,73~\%} & \textbf{11,76~\%} & 2\,930,2 \\
+\hline
+\end{tabularx}
+\caption{Synthèse des résultats multi-corpus avec résolution sans clitiques (\texttt{PROGRESS.md} et \texttt{docs/rapport\_md/}).}
+\label{tab:eval_results}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.90\textwidth]{figures/fig_eval_multicorpus.png}
+\caption{Comparaison des performances du BiLSTM Filtré sur les corpus internes et externes.}
+\label{fig:eval_multi}
+\end{figure}
+
+\paragraph{Traçabilité avec le fichier local \texttt{reports/eval\_summary.json}.}
+Par construction du \texttt{.gitignore}, le fichier \texttt{reports/eval\_summary.json} présent localement sur ce poste correspond à la mesure initiale exécutée avant l'ajout de la résolution clitique et du split \texttt{NEMLAR} (\texttt{UD\_Arabic-PADT test} : $91{,}02~\%$ d'exactitude, $93{,}36~\%$ sur mots ambigus, $5{,}58~\%$ de fallback OOV, $7\,843{,}7$~mots/s ; \texttt{AlkhalilCorpusLemmas} : $31{,}18~\%$ d'exactitude, $44{,}90~\%$ sur mots ambigus, $35{,}35~\%$ de fallback OOV, $3\,488{,}33$~mots/s). Le tableau~\ref{tab:clitic_gains} et la figure~\ref{fig:clitic_gains} mettent précisément en évidence la progression entre cette mesure initiale (avant clitiques) et les résultats complets consignés dans \texttt{PROGRESS.md}.
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|c|c|c|c|}
+\hline
+\rowcolor{PrimaryBlue}
+\textbf{\color{white} Corpus} & \textbf{\color{white} \shortstack{Exactitude\\(Avant $\to$ Après)}} & \textbf{\color{white} \shortstack{Fallback OOV\\(Avant $\to$ Après)}} & \textbf{\color{white} \shortstack{Gain\\exactitude}} & \textbf{\color{white} \shortstack{Réduction\\fallback}} \\
+\hline
+\texttt{UD\_Arabic-PADT} (\texttt{test}) & 91,02~\% $\to$ \textbf{91,48~\%} & 5,58~\% $\to$ \textbf{4,75~\%} & \textbf{+0,46 pt} & $-0{,}83$ pt \\
+\rowcolor{RowAlt}
+\texttt{AlKhalil} (\texttt{external\_test\_alkhalil}) & 31,18~\% $\to$ \textbf{37,09~\%} & 35,35~\% $\to$ \textbf{19,98~\%} & \textbf{+5,91 pts} & $-15{,}37$ pts \\
+\texttt{NEMLAR} (\texttt{external\_test}) & 24,97~\% $\to$ \textbf{29,32~\%} & 32,03~\% $\to$ \textbf{18,08~\%} & \textbf{+4,35 pts} & $-13{,}95$ pts \\
+\rowcolor{RowAlt}
+\texttt{Diagnostic} (\texttt{diagnostic\_test}) & 70,59~\% $\to$ \textbf{79,41~\%} & 23,53~\% $\to$ \textbf{11,76~\%} & \textbf{+8,82 pts} & $-11{,}77$ pts \\
+\hline
+\end{tabularx}
+\caption{Impact mesuré de la résolution sans proclitiques/enclitiques sur $V_m$ et $L_{\mathrm{mor}}$.}
+\label{tab:clitic_gains}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.90\textwidth]{figures/fig_clitic_gains.png}
+\caption{Gains d'exactitude stricte et réduction du taux de fallback OOV avant et après résolution clitique.}
+\label{fig:clitic_gains}
+\end{figure}
+
+\section{Lecture Comparative Intra-Corpus vs Hors-Corpus}
+
+L'écart apparent entre l'exactitude intra-domaine (\textbf{91,48~\%} sur \texttt{UD\_Arabic-PADT}) et l'exactitude stricte hors corpus (\textbf{29,32~\%} sur \texttt{NEMLAR} et \textbf{37,09~\%} sur \texttt{AlKhalil}) s'explique par deux facteurs quantifiés :
+\begin{enumerate}
+  \item \textbf{Effet des clitiques attachés :} dans \texttt{UD\_Arabic-PADT}, les proclitiques sont déjà segmentés lors du parsing CoNLL-U, alors qu'ils restent attachés dans \texttt{NEMLAR} et \texttt{AlKhalil}. Sans résolution clitique, plus de $32~\%$ à $35~\%$ des tokens externes tombaient en repli OOV ; le détachement des clitiques ramène ce taux à \textbf{18,08~\%} et \textbf{19,98~\%}.
+  \item \textbf{Divergences de vocalisation (\textit{tashkeel}) :} une fois les diacritiques neutralisés (\texttt{normalized\_accuracy}), l'exactitude bondit à \textbf{72,16~\%} sur \texttt{NEMLAR} et \textbf{75,53~\%} sur \texttt{AlKhalil}. Cela prouve que dans plus des trois quarts des cas sur \texttt{AlKhalil}, le modèle identifie le bon lemme lexical, et que les écarts stricts proviennent majoritairement du \textit{sukun} et des voyelles finales verbales. Une analyse directe sur \texttt{AlKhalil} confirme d'ailleurs que seuls \textbf{45,02~\%} ($405\,616 / 900\,946$) des lemmes cibles stricts d'AlKhalil existent à l'identique dans $V_l$ issu de \texttt{PADT train}.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\fbox{
+\begin{minipage}{0.94\textwidth}
+\vspace{0.35cm}
+\centering
+\textbf{[Capture à insérer : Sortie CLI \texttt{python -m src.engine.evaluate --show-only}]}\\
+\vspace{0.18cm}
+\small Tableau comparatif et histogrammes ASCII pour \texttt{UD\_Arabic-PADT}, \texttt{NEMLAR} et \texttt{AlKhalil}.
+\vspace{0.35cm}
+\end{minipage}
+}
+\caption{Emplacement réservé pour la sortie CLI de comparaison multi-corpus.}
+\label{fig:cli_show_only}
+\end{figure}

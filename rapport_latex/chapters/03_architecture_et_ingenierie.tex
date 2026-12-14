@@ -1,0 +1,157 @@
+\chapter{Architecture et Ingénierie du Système}
+
+\section{Structure Modulaire et Configuration Centralisée}
+
+Le code source du système est regroupé dans \texttt{Lemm\_BiLSTM/} selon une séparation stricte par responsabilités :
+\begin{itemize}
+  \item \texttt{config.yaml} et \texttt{src/core/config.py} : centralisent et valident par \texttt{@dataclass} les hyperparamètres du modèle (\texttt{embed\_dim=128}, \texttt{hidden\_dim=128}, \texttt{dropout=0.3}, \texttt{bidirectional=true}), de l'entraînement (\texttt{batch\_size=32}, \texttt{epochs=10}, \texttt{lr=0.001}, \texttt{grad\_clip=1.0}, \texttt{seed=42}, bascule automatique \texttt{cuda -> cpu}), des données (\texttt{max\_seq\_len=57}, \texttt{<PAD>=0}, \texttt{<UNK>=1}) et des options morphologiques (\texttt{MorphologyConfig} avec \texttt{use\_external\_analyzer: false} par défaut).
+  \item \texttt{src/core/arabic\_utils.py} : normalisation linguistique, tokenisation d'inférence et génération de variantes sans clitiques.
+  \item \texttt{src/data\_pipeline/} : acquisition (\texttt{download\_data.py}), prétraitement multi-formats (\texttt{preprocess.py}) et batching PyTorch (\texttt{dataset.py}).
+  \item \texttt{src/morphology/} : interfaces d'analyse morphologique (\texttt{morph\_analyzer.py}) et génération sans fuite de $V_m$, $V_l$ et $L_{\mathrm{mor}}$ (\texttt{vocab\_lexicon.py}).
+  \item \texttt{src/models/} : architecture \texttt{BiLSTMFiltered} (\texttt{bilstm\_filtered.py}).
+  \item \texttt{src/engine/} : entraînement (\texttt{train.py}), évaluation multi-corpus (\texttt{evaluate.py}) et inférence CLI (\texttt{predict.py}).
+  \item \texttt{app.py} : interface web interactive Streamlit à deux onglets.
+\end{itemize}
+
+\section{Prétraitement Arabe, Clitiques et Construction de \texorpdfstring{$L_{\mathrm{mor}}$}{L\_mor}}
+
+\subsection{Normalisation, Filtrage MWT et Séparation de la Ponctuation}
+
+Dans \texttt{src/core/arabic\_utils.py}, la fonction \texttt{remove\_tashkeel()} supprime les diacritiques Unicode (\texttt{\textbackslash u064B-\textbackslash u065F}, \texttt{\textbackslash u0670}) ainsi que le \textit{tatweel} (\texttt{\textbackslash u0640}). La fonction \texttt{normalize\_arabic()} applique ensuite une table de traduction unifiant les quatre formes d'Alif (\textarabic{أ}, \textarabic{إ}, \textarabic{آ}, \textarabic{ٱ}) vers l'Alif nu (\textarabic{ا}).
+
+Lors du prétraitement (\texttt{src/data\_pipeline/preprocess.py}) :
+\begin{itemize}
+  \item \textbf{\texttt{UD\_Arabic-PADT} (CoNLL-U) :} \texttt{parse\_conllu\_file()} exclut systématiquement les lignes d'intervalles multi-mots (MWT, ex. \texttt{4-5}) et les nœuds vides en filtrant sur \texttt{isinstance(token.get("id"), int)}. Les formes de surface sont normalisées dans \texttt{tokens\_norm}, tandis que les lemmes conservent leur vocalisation exacte dans \texttt{lemmas}.
+  \item \textbf{\texttt{NEMLAR} (XML) :} \texttt{parse\_nemlar\_dir()} extrait les éléments \texttt{<ArabicLexical>} en excluant les marques non arabes (\texttt{lemma == "+"} ou \texttt{pos == "}\textarabic{غير عربية}\texttt{"}).
+  \item \textbf{\texttt{AlkhalilCorpusLemmas} (Parquet) :} \texttt{parse\_alkhalil\_parquet()} lit les colonnes alignées \texttt{(Sentence, Lemma)} et applique exactement la même normalisation \texttt{normalize\_arabic()}.
+  \item \textbf{Ponctuation en inférence :} la fonction \texttt{tokenize\_for\_inference()} détache les signes de ponctuation arabes et latins collés aux mots (\texttt{.,}\textarabic{،}\textarabic{؟}\texttt{!;:\guillemotleft\guillemotright"'()[]\{\}}) afin d'éviter qu'un mot valide suivi d'un point (ex. \textarabic{المسجد.}) ne soit classé hors vocabulaire.
+\end{itemize}
+
+\subsection{Artefacts Figés (\texorpdfstring{$V_m$, $V_l$, $L_{\mathrm{mor}}$}{Vm, Vl, L\_mor}) et Résolution sans Clitiques}
+
+Exécuté uniquement sur \texttt{data/processed/train.jsonl} ($6\,075$ phrases), \texttt{src/morphology/vocab\_lexicon.py} produit :
+\begin{itemize}
+  \item \textbf{\texttt{vocab\_words.json} ($V_m$) :} $20\,430$ mots normalisés (incluant \texttt{<PAD>=0} et \texttt{<UNK>=1}).
+  \item \textbf{\texttt{vocab\_lemmas.json} ($V_l$) :} $13\,551$ lemmes vocalisés (incluant \texttt{<PAD>=0} et \texttt{<UNK>=1}).
+  \item \textbf{\texttt{lmor.json} ($L_{\mathrm{mor}}$) :} $20\,428$ entrées associant chaque mot normalisé aux identifiants entiers de ses lemmes candidats dans $V_l$. Parmi ces entrées, \textbf{$2\,213$ mots ($10{,}83~\%$)} possèdent plus d'un lemme candidat (moyenne de $1{,}12$ candidat par entrée, maximum $9$).
+\end{itemize}
+
+Pour traiter les formes agglutinées rencontrées hors \texttt{PADT} sans modifier \texttt{lmor.json}, la fonction \texttt{generate\_clitic\_candidates()} (dans \texttt{arabic\_utils.py}) génère des variantes ordonnées en retirant :
+\begin{enumerate}
+  \item un proclitique simple suivi de l'article \textarabic{ال} (ex. \textarabic{فالمهندس} $\to$ \textarabic{المهندس} puis \textarabic{مهندس}) ;
+  \item la contraction \textarabic{لل} (ex. \textarabic{للمدرسة} $\to$ \textarabic{المدرسة} puis \textarabic{مدرسة}) ;
+  \item un proclitique simple parmi \{\textarabic{و، ف، ب، ل، ك، س}\} (ex. \textarabic{وتدور} $\to$ \textarabic{تدور}) ou l'article \textarabic{ال} ;
+  \item les enclitiques pronominaux courants (\textarabic{ها، هم، هن، كم، نا، ه، ك}, ex. \textarabic{كتابه} $\to$ \textarabic{كتاب}, \textarabic{بيتها} $\to$ \textarabic{بيت}).
+\end{enumerate}
+Dans \texttt{dataset.py}, \texttt{resolve\_lmor\_candidates()} et \texttt{resolve\_word\_id()} parcourent ces variantes et retournent le premier radical présent dans $L_{\mathrm{mor}}$ ou $V_m$.
+
+\section{Architecture \texttt{BiLSTMFiltered}, Masquage et Repli Anti-\texttt{NaN}}
+
+La figure~\ref{fig:bilstm_schema} synthétise le flux complet des tenseurs au sein du module \texttt{src/models/bilstm\_filtered.py}.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  box/.style={rectangle, rounded corners=4pt, draw=PrimaryBlue, thick, fill=LightBlue, align=center, minimum height=1.15cm, font=\small},
+  lstm/.style={rectangle, rounded corners=4pt, draw=AccentGreen, thick, fill=SoftGreen, align=center, minimum height=0.95cm, font=\small},
+  mask/.style={rectangle, rounded corners=4pt, draw=AccentRed, very thick, fill=SoftRed, align=center, minimum height=1.15cm, font=\small},
+  lex/.style={rectangle, rounded corners=4pt, draw=AccentOrange, thick, fill=SoftOrange, align=center, minimum height=1.15cm, font=\small},
+  arr/.style={-{Stealth[length=2.3mm]}, thick, color=DarkNavy}
+]
+
+% Rangée supérieure (y = 5.4 / 4.2)
+\node[box, minimum width=2.8cm] (inp) at (0, 5.0) {\textbf{1. Entrée}\\ \texttt{word\_ids} $(B, T)$\\ \scriptsize \texttt{PAD=0}, \texttt{UNK=1}};
+\node[box, minimum width=3.5cm] (emb) at (3.9, 5.0) {\textbf{2. Embedding}\\ \texttt{Embedding(20430, 128)}\\ \scriptsize Sortie : $(B, T, 128)$};
+
+\node[lstm, minimum width=3.1cm] (fwd) at (8.1, 5.75) {\textbf{LSTM Avant ($\rightarrow$)}\\ \scriptsize \texttt{hidden\_dim = 128}};
+\node[lstm, minimum width=3.1cm] (bwd) at (8.1, 4.25) {\textbf{LSTM Arrière ($\leftarrow$)}\\ \scriptsize \texttt{hidden\_dim = 128}};
+
+\node[lstm, minimum width=3.2cm] (cat) at (12.3, 5.0) {\textbf{3. Concat + Dropout}\\ \scriptsize $H_t=[\overrightarrow{h}_t;\overleftarrow{h}_t]$ $(B,T,256)$\\ \scriptsize \texttt{Dropout(0.3)}};
+
+% Rangée intermédiaire (y = 2.2)
+\node[box, fill=SoftOrange, draw=AccentOrange, minimum width=3.3cm] (lin) at (12.3, 2.2) {\textbf{4. Projection Linéaire}\\ \texttt{Linear(256, 13551)}\\ \scriptsize Logits $s_t$ : $(B, T, |V_l|)$};
+
+\node[mask, minimum width=4.3cm] (msk) at (7.3, 2.2) {\textbf{5. Logit Masking}\\ \scriptsize \texttt{ensure\_safe\_mask()}\\ \scriptsize \texttt{masked\_fill(\textasciitilde safe\_mask, -1e9)}};
+
+\node[box, minimum width=3.0cm] (sft) at (2.4, 2.2) {\textbf{6. Softmax}\\ \scriptsize $\hat{y}_t = \mathrm{Softmax}(s'_t)$\\ \scriptsize Proba $=0$ hors $L_{\mathrm{mor}}$};
+
+% Rangée inférieure (y = 0.0)
+\node[box, fill=SoftGreen, draw=AccentGreen, minimum width=3.8cm] (out) at (2.4, 0.0) {\textbf{7. Sortie \& Perte}\\ \scriptsize $\arg\max_j \hat{y}_{t,j} \in V_l$\\ \scriptsize \texttt{CrossEntropy(ignore=0)}};
+
+\node[lex, minimum width=8.2cm] (lmor) at (9.3, 0.0) {\textbf{Lexique $L_{\mathrm{mor}}$ + Résolution Clitique + Sécurité Anti-\texttt{NaN}}\\ \scriptsize \texttt{lmor.json} ($20\,428$ mots) $\to$ \texttt{candidate\_mask} $(B, T, |V_l|)$\\ \scriptsize Si OOV (0 candidat) ou \texttt{<PAD>} : toute la ligne passe à \texttt{True} (repli neutre)};
+
+\draw[arr] (inp.east) -- (emb.west);
+\draw[arr] (emb.east) -- (fwd.west);
+\draw[arr] (emb.east) -- (bwd.west);
+\draw[arr] (fwd.east) -- (cat.west);
+\draw[arr] (bwd.east) -- (cat.west);
+\draw[arr] (cat.south) -- (lin.north);
+\draw[arr] (lin.west) -- (msk.east);
+\draw[arr] (msk.west) -- (sft.east);
+\draw[arr] (sft.south) -- (out.north);
+\draw[arr, color=AccentOrange] (7.3, 0.62) -- (msk.south) node[midway, right, font=\scriptsize\color{AccentOrange}] {\texttt{safe\_mask}};
+
+\end{tikzpicture}%
+}
+\caption{Architecture complète du modèle \texttt{BiLSTMFiltered} avec masquage morphologique et repli anti-\texttt{NaN}.}
+\label{fig:bilstm_schema}
+\end{figure}
+
+L'extrait de code suivant illustre la logique centrale du masquage et de la double protection anti-\texttt{NaN} dans \texttt{src/models/bilstm\_filtered.py} :
+
+\begin{lstlisting}[caption={Extrait commenté de \texttt{BiLSTMFiltered.forward()} (masquage déterministe et repli anti-\texttt{NaN}).}]
+@staticmethod
+def ensure_safe_mask(candidate_mask: torch.Tensor) -> torch.Tensor:
+    """Garantit qu'aucune ligne (b, t) n'est entierement False (evite 0/0 = NaN)."""
+    mask = candidate_mask.to(dtype=torch.bool)
+    no_candidate = ~mask.any(dim=-1, keepdim=True)
+    return mask | no_candidate
+
+def forward(self, input_ids, candidate_mask=None, lengths=None):
+    embedded = self.embedding(input_ids)                     # (B, T, 128)
+    if lengths is not None:
+        lengths_cpu = lengths.detach().to("cpu", dtype=torch.long).clamp(min=1, max=input_ids.size(1))
+        packed = nn.utils.rnn.pack_padded_sequence(embedded, lengths_cpu, batch_first=True, enforce_sorted=False)
+        packed_out, _ = self.lstm(packed)
+        lstm_out, _ = nn.utils.rnn.pad_packed_sequence(packed_out, batch_first=True, total_length=input_ids.size(1))
+    else:
+        lstm_out, _ = self.lstm(embedded)                    # (B, T, 256)
+
+    logits = self.classifier(self.dropout(lstm_out))         # (B, T, |V_l|)
+    if candidate_mask is not None:
+        safe_mask = self.ensure_safe_mask(candidate_mask).to(device=logits.device)
+        mask_value = -1e4 if logits.dtype == torch.float16 else -1e9
+        logits = logits.masked_fill(~safe_mask, mask_value)  # Force hors L_mor a -1e9
+    return logits
+\end{lstlisting}
+
+\section{Résolveur Morphologique Modulaire, CLI et Interface Streamlit}
+
+\subsection{Résolveur Runtime (\texttt{RuntimeMorphResolver})}
+Dans \texttt{src/morphology/morph\_analyzer.py}, la classe \texttt{RuntimeMorphResolver} permet d'étendre optionnellement la couverture morphologique à l'exécution (\texttt{morphology.use\_external\_analyzer: true} dans \texttt{config.yaml}). Pour tout mot absent de \texttt{lmor.json}, elle interroge l'analyseur configuré (\texttt{CamelMorphAnalyzer} ou \texttt{AlKhalilCacheMorphAnalyzer}), \textbf{filtre strictement les lemmes retournés sur \texttt{vocab\_lemmas.json}} (préservant la compatibilité avec le checkpoint sans réentraînement), met en cache les résultats dans \texttt{artifacts/morph\_cache.json} et bascule gracieusement en repli neutre si \texttt{camel\_tools} est absent de l'environnement.
+
+\subsection{Outils CLI et Application Web Streamlit (\texttt{app.py})}
+Le projet expose des outils directement exploitables en ligne de commande et via navigateur :
+\begin{itemize}
+  \item \textbf{Inférence CLI (\texttt{src/engine/predict.py}) :} prend une phrase arabe (\texttt{--text "..."}) et supporte \texttt{--inspect-oov} pour afficher le statut morphologique de chaque mot (\texttt{Unique (L\_mor)}, \texttt{Ambigu (N cand.)}, \texttt{OOV (repli)}) et un résumé d'inspection.
+  \item \textbf{Évaluation et diagnostic (\texttt{src/engine/evaluate.py}) :} propose \texttt{--show-only} (affichage instantané des tableaux et barres ASCII depuis \texttt{reports/eval\_summary.json}) ainsi que \texttt{--inspect-errors} (diagnostic rapide des erreurs sur échantillon).
+  \item \textbf{Interface web (\texttt{app.py}) :} application Streamlit comportant deux onglets : \textit{Lemmatiseur interactif} (saisie RTL, tableau des prédictions, métriques de couverture et alertes OOV / faible confiance $< 50~\%$) et \textit{Comparaison des 3 Jeux de Test} (comparatif chiffré, graphique à barres et inspection rapide des erreurs).
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\fbox{
+\begin{minipage}{0.94\textwidth}
+\vspace{0.35cm}
+\centering
+\textbf{[Capture à insérer : Interface Streamlit (\texttt{streamlit run app.py})]}\\
+\vspace{0.18cm}
+\small Onglet 1 (\textit{Lemmatiseur interactif}) : saisie arabe RTL, tableur des lemmes vocalisés et résumé des cas OOV.\\
+Onglet 2 (\textit{Comparaison des 3 Jeux de Test}) : indicateurs \texttt{UD\_Arabic-PADT}, \texttt{NEMLAR}, \texttt{AlKhalil} et inspection d'erreurs.
+\vspace{0.35cm}
+\end{minipage}
+}
+\caption{Emplacement réservé pour les captures d'écran de l'interface web Streamlit \texttt{app.py}.}
+\label{fig:ui_placeholder}
+\end{figure}
