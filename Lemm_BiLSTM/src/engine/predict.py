@@ -1,4 +1,11 @@
-"""Inférence en ligne de commande (CLI) pour le BiLSTM filtré."""
+"""Inférence en ligne de commande (CLI) pour le BiLSTM filtré.
+
+Liaison projet :
+  - Utilise `tokenize_for_inference` / `normalize_arabic` (`src/core/arabic_utils.py`),
+    `resolve_word_id` / `build_candidate_mask` (`src/data_pipeline/dataset.py`) et
+    `BiLSTMFiltered` (`src/models/bilstm_filtered.py`) avec `checkpoints/bilstm_filtered.pt`.
+  - Partage `_load_artifacts()` avec l'interface web `app.py`.
+"""
 
 from __future__ import annotations
 

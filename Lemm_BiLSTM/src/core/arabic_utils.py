@@ -1,4 +1,11 @@
-"""Utilitaires de normalisation linguistique pour l'arabe."""
+"""Utilitaires de normalisation linguistique pour l'arabe.
+
+Liaison projet :
+  - Utilisé par `src/data_pipeline/preprocess.py` et `src/morphology/vocab_lexicon.py`
+    pour normaliser les formes d'entrée (`tokens_norm`) tout en préservant les lemmes vocalisés.
+  - Utilisé par `src/data_pipeline/dataset.py`, `src/engine/predict.py` et `app.py`
+    pour la tokenisation en inférence et la résolution sans proclitiques/enclitiques.
+"""
 
 import re
 
@@ -32,7 +39,9 @@ def normalize_arabic(text: str) -> str:
     return cleaned.strip()
 
 
+# Ponctuation à détacher en inférence (CLI / Streamlit) pour éviter de faux OOV
 _PUNCT_STRIP_CHARS = ".,،؟!;:«»\"'()[]{}"
+# Proclitiques (conjonctions/prépositions) et enclitiques pronominaux testés en repli L_mor
 _PROCLITIC_CHARS = {"و", "ف", "ب", "ل", "ك", "س"}
 _ENCLITIC_SUFFIXES = ("ها", "هم", "هن", "كم", "نا", "ه", "ك")
 

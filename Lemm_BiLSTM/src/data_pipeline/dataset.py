@@ -1,4 +1,11 @@
-"""Dataset PyTorch, masque morphologique 3D (B, T, |V_l|) et repli anti-NaN."""
+"""Dataset PyTorch, masque morphologique 3D (B, T, |V_l|) et repli anti-NaN.
+
+Liaison projet :
+  - Fait le pont entre les JSONL (`data/processed/`), les artefacts (`artifacts/`)
+    et le modèle `BiLSTMFiltered` (`src/models/bilstm_filtered.py`).
+  - Partage `resolve_lmor_candidates`, `resolve_word_id` et `build_candidate_mask`
+    avec `train.py`, `evaluate.py`, `predict.py` et `app.py`.
+"""
 
 from __future__ import annotations
 

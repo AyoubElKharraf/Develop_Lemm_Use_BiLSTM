@@ -1,4 +1,11 @@
-"""Construction de vocab_words.json, vocab_lemmas.json et lmor.json sans fuite."""
+"""Construction de vocab_words.json, vocab_lemmas.json et lmor.json sans fuite.
+
+Liaison projet :
+  - Consomme uniquement `data/processed/train.jsonl` (zéro fuite depuis dev/test/Dataset B)
+    et l'analyseur défini dans `src/morphology/morph_analyzer.py`.
+  - Produit les 3 artefacts figés dans `artifacts/` utilisés par `dataset.py`,
+    `train.py`, `evaluate.py`, `predict.py` et `app.py`.
+"""
 
 from __future__ import annotations
 
@@ -53,6 +60,8 @@ def build_vocabularies_and_lmor(
             f"train.jsonl introuvable : {train_path}. Exécutez d'abord preprocess.py."
         )
 
+    # observed_words / observed_lemmas servent à bâtir V_m et V_l ;
+    # train_pairs mémorise les couples (mot_norm, lemme) observés dans train.jsonl.
     observed_words: list[str] = []
     observed_lemmas: list[str] = []
     train_pairs: dict[str, set[str]] = defaultdict(set)

@@ -1,4 +1,10 @@
-"""Chargement validé de config.yaml, création des dossiers et reproductibilité."""
+"""Chargement validé de config.yaml, création des dossiers et reproductibilité.
+
+Liaison projet :
+  - Point d'entrée de configuration consommé par tous les scripts (`preprocess`,
+    `vocab_lexicon`, `dataset`, `train`, `evaluate`, `predict`, `app.py`).
+  - Garantit les contrats partagés : `embed_dim=128`, `hidden_dim=128`, `PAD=0`, `UNK=1`.
+"""
 
 from __future__ import annotations
 

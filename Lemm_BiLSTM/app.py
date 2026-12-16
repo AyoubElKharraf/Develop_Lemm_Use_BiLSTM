@@ -1,4 +1,12 @@
-"""Interface web simple (Streamlit) pour le lemmatiseur arabe BiLSTM Filtré."""
+"""Interface web Streamlit pour le lemmatiseur arabe BiLSTM Filtré.
+
+Liaison projet :
+  - Onglet 1 (Lemmatiseur interactif) : réutilise `_load_artifacts()` (`predict.py`),
+    `tokenize_for_inference()` / `normalize_arabic()` (`arabic_utils.py`),
+    `build_candidate_mask()` (`dataset.py`) et `BiLSTMFiltered` (`bilstm_filtered.py`).
+  - Onglet 2 (Comparaison des 3 Jeux de Test) : lit `reports/eval_summary.json` et
+    appelle `inspect_split_errors()` (`evaluate.py`) pour l'inspection sur échantillon.
+"""
 
 from __future__ import annotations
 

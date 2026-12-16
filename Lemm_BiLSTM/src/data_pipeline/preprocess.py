@@ -1,4 +1,11 @@
-"""Prétraitement de UD_Arabic-PADT (Dataset A) et Nemlar / Alkhalil (Dataset B) vers JSONL."""
+"""Prétraitement de UD_Arabic-PADT (Dataset A) et Nemlar / Alkhalil (Dataset B) vers JSONL.
+
+Liaison projet :
+  - Appelle `src/data_pipeline/download_data.py` et `src/core/arabic_utils.normalize_arabic`.
+  - Produit `data/processed/{train,dev,test}.jsonl` (Dataset A) et
+    `external_test.jsonl` / `external_test_alkhalil.jsonl` (Dataset B).
+  - Ces fichiers JSONL sont ensuite lus par `vocab_lexicon.py` et `dataset.py`.
+"""
 
 from __future__ import annotations
 

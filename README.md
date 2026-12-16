@@ -58,19 +58,3 @@ flowchart LR
    - Suivi d'avancement & passation : [`Lemm_BiLSTM/PROGRESS.md`](Lemm_BiLSTM/PROGRESS.md)
 3. **Note sur `Dataset/` :** le dossier `Dataset/` est volontairement exclu de Git (taille et licences). `UD_Arabic-PADT` peut être téléchargé automatiquement via `python -m src.data_pipeline.download_data` depuis `Lemm_BiLSTM/`.
 
-### Commandes : 
->(Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned) ; (& "c:\Users\DELL\Documents\Master\Master_M2I\SEMESTRE 3\Module 4 - Cybersécurité CEH\Projet\llm-jailbreak-detection-benchmark\.venv\Scripts\Activate.ps1")
-
-(.venv)>python -c "import src.core.config; print('config OK')"
-
-(.venv)>python -m pip install --upgrade pip
-
-(.venv)>pip install -r requirements.txt
-
-(.venv)>python -m src.data_pipeline.preprocess --dataset-b nemlar
-
-(.venv)>python -c "import json; lines=[json.loads(l) for l in open('data/processed/test.jsonl', encoding='utf-8')]; assert len(lines)==680 and all(len(x['tokens_norm'])==len(x['lemmas']) and len(x['tokens_norm'])>0 for x in lines); print('test.jsonl OK')"
-
-(.venv)>python -m src.morphology.vocab_lexicon
-
-(.venv)>pytest tests/test_data_and_mask.py -v

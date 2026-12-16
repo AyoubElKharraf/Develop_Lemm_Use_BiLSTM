@@ -188,34 +188,47 @@ Chaque sous-dossier contient son propre `README.md` détaillant les fichiers, fo
 
 Toutes les commandes ci-dessous doivent être exécutées depuis le dossier **`Lemm_BiLSTM/`**.
 
-### Prérequis
-```bash
+### 1. Activation de l'environnement virtuel & dépendances
+```powershell
+# Autoriser l'activation PowerShell pour la session courante et activer le .venv
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
+& "c:\Users\DELL\Documents\Master\Master_M2I\SEMESTRE 3\Module 4 - Cybersécurité CEH\Projet\llm-jailbreak-detection-benchmark\.venv\Scripts\Activate.ps1"
+
+# Vérifier la configuration et installer les dépendances
+python -c "import src.core.config; print('config OK')"
+python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-### Chaîne complète d'exécution
-```bash
-# 1. Récupérer le corpus UD_Arabic-PADT dans data/raw/
-python -m src.data_pipeline.download_data
+### 2. Préparation des données & construction du lexique $L_{mor}$
+```powershell
+# Prétraiter Dataset A (UD_Arabic-PADT) et Dataset B (Nemlar)
+python -m src.data_pipeline.preprocess --dataset-b nemlar
 
-# 2. Prétraiter les données (génère data/processed/{train,dev,test}.jsonl)
-python -m src.data_pipeline.preprocess
+# Vérifier l'intégrité de test.jsonl (680 phrases, alignement tokens/lemmes)
+python -c "import json; lines=[json.loads(l) for l in open('data/processed/test.jsonl', encoding='utf-8')]; assert len(lines)==680 and all(len(x['tokens_norm'])==len(x['lemmas']) and len(x['tokens_norm'])>0 for x in lines); print('test.jsonl OK')"
 
-# 3. Construire les vocabulaires (V_m, V_l) et le lexique morphologique (L_mor)
+# Construire vocab_words.json, vocab_lemmas.json et lmor.json (train.jsonl uniquement)
 python -m src.morphology.vocab_lexicon
-
-# 4. Exécuter les tests unitaires
 pytest tests/test_data_and_mask.py -v
-pytest tests/test_models.py -v
+```
 
-# 5. Entraîner le BiLSTM Filtré
-python -m src.engine.train
+### 3. Entraînement, évaluation & démonstration (Soutenance)
+```powershell
+# 1. Prouver la fiabilité technique (14/14 tests)
+pytest -v
 
-# 6. Évaluer sur Dataset A (test) et Dataset B (external_test)
-python -m src.engine.evaluate
+# 2. Afficher le comparatif et les jauges ASCII des 3 corpus
+python -m src.engine.evaluate --show-only
 
-# 7. Tester l'inférence en ligne de commande sur une phrase arabe
-python -m src.engine.predict --text "ذهب الطالب إلى المدرسة"
+# 3. Montrer la désambiguïsation L_mor + gestion des cas OOV (repli)
+python -m src.engine.predict --text "ذهب الطالب إلى المدرسة. فالمهندس يطور البرمجيات." --inspect-oov
+
+# 4. Illustrer les écarts de vocalisation sur un corpus externe
+python -m src.engine.evaluate --inspect-errors external_test.jsonl --limit-errors 6
+
+# 5. Lancer l'interface graphique (2 onglets : Lemmatiseur + Comparaison & Erreurs)
+streamlit run app.py
 ```
 
 ---

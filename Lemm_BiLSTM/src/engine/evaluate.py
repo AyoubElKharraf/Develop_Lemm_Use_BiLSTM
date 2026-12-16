@@ -1,4 +1,11 @@
-"""Évaluation du BiLSTM filtré sur Dataset A (test.jsonl) et Dataset B (external_test.jsonl)."""
+"""Évaluation du BiLSTM filtré sur Dataset A (test.jsonl) et Dataset B (external_test*.jsonl).
+
+Liaison projet :
+  - Charge `checkpoints/bilstm_filtered.pt` (produit par `train.py`) et `LemmaDataset`.
+  - Exporte les métriques comparatives (strict, normalisé, ambigu, fallback, débit)
+    dans `reports/eval_summary.json` (consommé par `--show-only` et `app.py`).
+  - Fournit `inspect_split_errors` pour l'inspection rapide en CLI et dans Streamlit.
+"""
 
 from __future__ import annotations
 

@@ -1,4 +1,10 @@
-"""Boucle d'entraînement du BiLSTM filtré sur Dataset A (train/dev)."""
+"""Boucle d'entraînement du BiLSTM filtré sur Dataset A (train/dev).
+
+Liaison projet :
+  - Lit `train.jsonl` et `dev.jsonl` via `LemmaDataset` (`src/data_pipeline/dataset.py`).
+  - Entraîne `BiLSTMFiltered` (`src/models/bilstm_filtered.py`) selon `config.yaml`.
+  - Sauvegarde le meilleur checkpoint sur `dev` dans `checkpoints/bilstm_filtered.pt`.
+"""
 
 from __future__ import annotations
 

@@ -1,4 +1,11 @@
-"""Architecture BiLSTM filtrée avec masquage déterministe des logits avant Softmax."""
+"""Architecture BiLSTM filtrée avec masquage déterministe des logits avant Softmax.
+
+Liaison projet :
+  - Reçoit les tenseurs `(word_ids, candidate_mask, lengths)` produits par
+    `src/data_pipeline/dataset.py` (ou `predict.py` / `app.py`).
+  - Entraînée par `src/engine/train.py` -> checkpoint `checkpoints/bilstm_filtered.pt`.
+  - Évaluée par `src/engine/evaluate.py` et interrogée en inférence par `predict.py` / `app.py`.
+"""
 
 from __future__ import annotations
 
