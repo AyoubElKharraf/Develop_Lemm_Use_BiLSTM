@@ -1,14 +1,14 @@
 # ==========================================
 # Datasets & Corpus (lourds / sous licence)
 # ==========================================
-Dataset/
-Lemm_BiLSTM/data/raw/*
-!Lemm_BiLSTM/data/raw/.gitkeep
-Lemm_BiLSTM/data/processed/*
-!Lemm_BiLSTM/data/processed/.gitkeep
-*.conllu
-*.jsonl
-*.parquet
+# Dataset/
+# Lemm_BiLSTM/data/raw/*
+# !Lemm_BiLSTM/data/raw/.gitkeep
+# Lemm_BiLSTM/data/processed/*
+# !Lemm_BiLSTM/data/processed/.gitkeep
+# *.conllu
+# *.jsonl
+# *.parquet
 
 # ==========================================
 # Artefacts générés, Modèles & Rapports
