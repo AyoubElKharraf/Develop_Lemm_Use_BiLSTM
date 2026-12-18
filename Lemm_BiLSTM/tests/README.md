@@ -2,12 +2,9 @@
 
 Ce dossier contient les tests `pytest` pour valider chaque brique avant de lancer l'entraînement complet.
 
-## Fichiers à créer ici
-1. **`test_data_and_mask.py`** *(Responsable : Ayoub — Lot 1)* :
-   - Vérifier `remove_tashkeel()` et `normalize_arabic()` (unification des Alifs `أ إ آ -> ا`, suppression diacritiques et tatweel).
-   - Vérifier que `parse_conllu_file()` ignore bien les lignes d'intervalle multi-mots (`4-5`) et conserve les lemmes vocalisés.
-   - Vérifier qu'il n'y a aucune fuite de test dans `lmor.json`.
-2. **`test_models.py`** *(Responsable : Samir — Lot 2)* :
-   - Vérifier les dimensions de sortie `(B, T, |V_l|)` de `BiLSTMFiltered`.
-   - Vérifier qu'après masquage et Softmax, la probabilité de tout lemme hors masque (`mask == False`) est strictement `0.0`.
-   - Vérifier l'absence de `NaN` lorsqu'un mot n'a aucun candidat (repli neutre `mask = True`) et que la rétropropagation (`loss.backward()`) fonctionne sans erreur.
+## Fichiers présents ici (14/14 tests validés)
+1. **`conftest.py`** : ajoute la racine `Lemm_BiLSTM/` au `PYTHONPATH` pour `pytest`.
+2. **`test_data_and_mask.py`** *(8 tests — Lot 1)* :
+   - `remove_tashkeel()`, `normalize_arabic()`, filtrage MWT CoNLL-U, non-fuite de `lmor.json`, masque `LemmaDataset` anti-`NaN`, résolution clitique (`proclitiques` + `enclitiques`), `tokenize_for_inference()` et `RuntimeMorphResolver` (filtrage $V_l$, cache, repli gracieux).
+3. **`test_models.py`** *(6 tests — Lot 2)* :
+   - Shapes `(B, T, |V_l|)` de `BiLSTMFiltered`, probabilités nulles hors masque (`0.0`), absence de `NaN` et `backward()`, compatibilité `predict_sentence`, pipeline bout-en-bout `train -> evaluate`, et inspection détaillée (`predict_sentence_detailed`, `inspect_split_errors`).

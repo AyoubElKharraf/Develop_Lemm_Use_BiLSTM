@@ -7,7 +7,7 @@ Projet réalisé par **Ayoub & Samir** dans le cadre du module **Application de 
 ## Table des matières
 1. [Problématique & Concept Clé](#1-problématique--concept-clé)
 2. [Diagramme Global du Pipeline](#2-diagramme-global-du-pipeline)
-3. [Architecture Détaillée du Modèle ](#3-architecture-détaillée-du-modèle-baseline-vs-filtré)
+3. [Architecture Détaillée du Modèle (BiLSTM Filtré)](#3-architecture-détaillée-du-modèle-bilstm-filtré)
 4. [Stratégie Multi-Corpus & Protocole d'Évaluation](#4-stratégie-multi-corpus--protocole-dévaluation)
 5. [Structure Modulaire du Projet](#5-structure-modulaire-du-projet)
 6. [Répartition des Tâches en Binôme (Ayoub & Samir)](#6-répartition-des-tâches-en-binôme-ayoub--samir)
@@ -40,22 +40,23 @@ flowchart TD
     A["Corpus A : UD_Arabic-PADT (.conllu)"] --> B["Étape 1 : Prétraitement CoNLL-U\n(Filtrage MWT & Normalisation arabe)"]
     B --> C["train.jsonl / dev.jsonl / test.jsonl"]
 
-    C --> D["Étape 2 : Analyse Morphologique\n(AlKhalil / CAMeL Tools - hors contexte)"]
+    C --> D["Étape 2 : Analyse Morphologique\n(train_cache / RuntimeMorphResolver optionnel)"]
     C --> E["Étape 3 : Construction Vocabulaires\n(V_m, V_l & L_mor depuis train uniquement)"]
     D --> E
 
-    C --> F["Étape 4 : Dataset PyTorch & Batching\n(word_ids, lemma_ids, Masque 3D + Fallback anti-NaN)"]
+    C --> F["Étape 4 : Dataset PyTorch & Batching\n(word_ids, lemma_ids, Repli clitiques & anti-NaN)"]
     E --> F
 
     F --> G2["BiLSTM Filtré\n(Logit Masking -1e9 avant Softmax)"]
 
     G2 --> H["Étape 5 : Entraînement (train/dev)\n& Checkpoint (bilstm_filtered.pt)"]
 
-    B2["Corpus B : NEMLAR / Alkhalil\n(Test externe indépendant)"] --> I["external_test.jsonl"]
-    H --> J["Étape 6 : Évaluation\n(Dataset A test + Dataset B externe)"]
+    B2["Corpus B : NEMLAR & AlKhalil\n(Tests externes indépendants)"] --> I["external_test.jsonl\nexternal_test_alkhalil.jsonl"]
+    H --> J["Étape 6 : Évaluation 3 Corpus\n(PADT test + NEMLAR + AlKhalil)"]
     I --> J
-    J --> K["reports/eval_summary.json\n(Accuracy, Ambigus, Mots/s, Fallback)"]
-    H --> L["Inférence CLI (predict.py)\nPhrase arabe -> (mot, lemme, proba)"]
+    J --> K["reports/eval_summary.json\n(Accuracy, Norm., Ambigus, Fallback, Mots/s)"]
+    H --> L["Inférence CLI (predict.py --inspect-oov)\n& Interface Web (app.py)"]
+    K --> L
 ```
 
 ---
@@ -94,7 +95,7 @@ Les corpus bruts sont centralisés dans `../Dataset/` et exploités selon deux r
 ### Règles de rigueur scientifique
 1. **Zéro fuite de données (*Data Leakage*) :** `vocab_words.json`, `vocab_lemmas.json` et `lmor.json` sont construits exclusivement à partir de `train.jsonl` (et de l'analyseur hors contexte), jamais à partir de `test.jsonl` ou du Dataset B.
 2. **Filtrage CoNLL-U strict :** les lignes d'intervalle multi-mots (Multi-Word Tokens, ex. `4-5`) sont exclues ; seuls les tokens syntaxiques à identifiant entier sont conservés.
-3. **Métriques comparées :** exactitude globale (*Accuracy*), taux d'erreur, exactitude sur les mots ambigus ($|L(w_t)| > 1$), vitesse d'inférence (mots/seconde) et taux de *fallback* OOV.
+3. **Métriques comparées :** exactitude stricte (*Accuracy*), exactitude normalisée hors *tashkeel* (`normalized_accuracy`), taux d'erreur, exactitude sur les mots ambigus ($|L(w_t)| > 1$), vitesse d'inférence (mots/seconde) et taux de *fallback* OOV.
 
 ---
 
@@ -103,54 +104,55 @@ Les corpus bruts sont centralisés dans `../Dataset/` et exploités selon deux r
 ```text
 Lemm_BiLSTM/
 ├── README.md                          # Documentation technique et guide d'utilisation
-├── PROGRESS.md                        # Suivi des jalons, répartition binôme et passation
-├── config.yaml                        # Hyperparamètres (embed_dim=128, hidden_dim=128, lr=0.001, etc.)
+├── PROGRESS.md                        # Suivi des jalons, répartition binôme et résultats
+├── config.yaml                        # Hyperparamètres, chemins & section morphology
 ├── requirements.txt                   # Dépendances Python
+├── app.py                             # Interface web Streamlit (2 onglets : Lemmatiseur & Comparaison)
 │
 ├── data/
 │   ├── raw/                           # Données brutes (.conllu)
-│   └── processed/                     # Séquences JSONL ({train, dev, test, external_test}.jsonl)
+│   └── processed/                     # JSONL ({train, dev, test, external_test, external_test_alkhalil, diagnostic_test}.jsonl)
 │
 ├── artifacts/                         # Vocabulaires figés & lexique morphologique
 │   ├── vocab_words.json               # V_m : token2id / id2token
 │   ├── vocab_lemmas.json              # V_l : token2id / id2token (lemmes vocalisés)
 │   └── lmor.json                      # L_mor : mot normalisé -> [IDs lemmes candidats]
 │
-├── checkpoints/                       # Meilleurs poids sauvegardés (.pt)
+├── checkpoints/                       # Meilleurs poids sauvegardés (bilstm_filtered.pt)
 ├── reports/                           # Résumés d'évaluation (eval_summary.json)
 │
 ├── src/
 │   ├── __init__.py
 │   ├── core/                          # Configuration, reproductibilité & normalisation arabe
 │   │   ├── __init__.py
-│   │   ├── config.py                  # Chargement YAML (@dataclass) & fixation des seeds
-│   │   └── arabic_utils.py            # Suppression tashkeel/tatweel, unification des Alifs
+│   │   ├── config.py                  # Chargement YAML (@dataclass), MorphologyConfig & seeds
+│   │   └── arabic_utils.py            # Suppression tashkeel/tatweel, Alifs, ponctuation & clitiques
 │   │
 │   ├── data_pipeline/                 # Acquisition, parsing CoNLL-U & Dataset PyTorch
 │   │   ├── __init__.py
 │   │   ├── download_data.py           # Téléchargement / vérification UD_Arabic-PADT
-│   │   ├── preprocess.py              # Extraction CoNLL-U (sans MWT) -> JSONL
-│   │   └── dataset.py                 # LemmaDataset, pad_collate_fn, masque 3D & repli anti-NaN
+│   │   ├── preprocess.py              # Extraction PADT, NEMLAR & AlKhalil -> JSONL
+│   │   └── dataset.py                 # LemmaDataset, pad_collate_fn, résolution clitique & anti-NaN
 │   │
 │   ├── morphology/                    # Analyse morphologique & construction du lexique
 │   │   ├── __init__.py
-│   │   ├── morph_analyzer.py          # Interface analyseur hors contexte (AlKhalil / CAMeL / Fallback)
+│   │   ├── morph_analyzer.py          # BaseMorphAnalyzer, RuntimeMorphResolver (cache + repli gracieux)
 │   │   └── vocab_lexicon.py           # Génération de V_m, V_l et lmor.json sans fuite
 │   │
-│   ├── models/                        # Architectures neuronales PyTorch
+│   ├── models/                        # Architecture neuronale PyTorch
 │   │   ├── __init__.py
-│   │   ├── bilstm_baseline.py         # BiLSTM standard sur tout |V_l|
-│   │   └── bilstm_filtered.py         # BiLSTM avec masquage déterministe des logits (-1e9)
+│   │   └── bilstm_filtered.py         # BiLSTMFiltered avec masquage déterministe des logits (-1e9)
 │   │
 │   └── engine/                        # Entraînement, évaluation & inférence CLI
 │       ├── __init__.py
 │       ├── train.py                   # Boucle d'entraînement (Adam, CrossEntropy, gradient clipping)
-│       ├── evaluate.py                # Évaluation comparative Baseline vs Filtré
-│       └── predict.py                 # Lemmatisation interactive d'une phrase arabe en CLI
+│       ├── evaluate.py                # Évaluation 3 corpus, --show-only (ASCII) & --inspect-errors
+│       └── predict.py                 # Inférence CLI (--text, --inspect-oov)
 │
-└── tests/                             # Suite de tests unitaires
-    ├── test_data_and_mask.py          # Normalisation arabe & filtrage MWT CoNLL-U
-    └── test_models.py                 # Shapes, gradients, probas nulles hors masque & anti-NaN
+└── tests/                             # Suite de tests unitaires (14/14)
+    ├── conftest.py                    # Ajout de Lemm_BiLSTM/ au PYTHONPATH pour pytest
+    ├── test_data_and_mask.py          # Normalisation, MWT, non-fuite, clitiques & RuntimeMorphResolver (8 tests)
+    └── test_models.py                 # Shapes, gradients, probas nulles, train->eval & inspection (6 tests)
 ```
 
 ---

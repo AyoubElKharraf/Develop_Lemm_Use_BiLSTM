@@ -13,7 +13,9 @@ Ce dossier stocke les données utilisées par le pipeline (générées automatiq
      - `train.jsonl` (Dataset A — entraînement)
      - `dev.jsonl` (Dataset A — validation)
      - `test.jsonl` (Dataset A — test interne)
-     - `external_test.jsonl` (Dataset B — test externe indépendant depuis `../../Dataset/Nemlar/` ou `../../Dataset/AlkhalilCorpusLemmas/`)
+     - `external_test.jsonl` (Dataset B2 — NEMLAR, test externe indépendant)
+     - `external_test_alkhalil.jsonl` (Dataset B1 — AlKhalilCorpusLemmas, test externe indépendant)
+     - `diagnostic_test.jsonl` (jeu diagnostique ciblé de 8 phrases)
 
 ## Règles clés
 - **Filtrage MWT :** ignorer les lignes d'intervalle multi-mots (ex. `4-5`) dans les fichiers `.conllu`.
