@@ -17,6 +17,11 @@ Lemm_BiLSTM/artifacts/*.json
 Lemm_BiLSTM/checkpoints/*.pt
 Lemm_BiLSTM/checkpoints/*.pth
 Lemm_BiLSTM/reports/*.json
+Lemm_BiLSTM_ExternalMorph/artifacts/*.json
+Lemm_BiLSTM_ExternalMorph/checkpoints/*.pt
+Lemm_BiLSTM_ExternalMorph/checkpoints/*.pth
+Lemm_BiLSTM_ExternalMorph/reports/*.json
+Lemm_BiLSTM_ExternalMorph/data/processed/*.jsonl
 
 # ==========================================
 # Python & Environnements
