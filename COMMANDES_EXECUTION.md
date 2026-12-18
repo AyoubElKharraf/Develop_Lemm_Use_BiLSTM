@@ -95,4 +95,8 @@ python -m src.engine.predict --text "ذهب الطالب إلى المدرسة. 
 
 # Lancer l'interface graphique Streamlit (Lemmatiseur interactif + Comparaison des 3 Jeux de Test)
 streamlit run app.py
+
+# Ou lancer le tableau de bord unifié depuis le dossier racine (Baseline vs CAMeL Tools)
+cd ..
+streamlit run dashboard_app.py
 ```

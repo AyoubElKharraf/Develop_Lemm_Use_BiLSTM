@@ -26,5 +26,5 @@ Les sections suivantes comportent des balises `[À COMPLÉTER AVEC LE BINÔME �
 
 - [ ] **Volet Samir (`src/models/bilstm_filtered.py`, `train.py`, `evaluate.py`, `app.py`) :** préciser les choix de conception, le temps d'entraînement exact sur sa machine et l'historique éventuel d'essais d'hyperparamètres (`01_introduction_et_cadrage.md`).
 - [ ] **Choix visuels de `app.py` :** compléter si Samir a suivi des maquettes ou critères ergonomiques particuliers pour l'interface Streamlit initiale (`01_introduction_et_cadrage.md`).
-- [ ] **Annexes / Captures d'écran :** ajouter des captures de `streamlit run app.py` (onglets *Lemmatiseur interactif* et *Comparaison des 3 Jeux de Test*) et de la sortie CLI (`evaluate.py --show-only`, `predict.py --inspect-oov`).
+- [ ] **Annexes / Captures d'écran :** ajouter des captures de `streamlit run dashboard_app.py` (comparaison Baseline vs CAMeL Tools), `streamlit run app.py` et de la sortie CLI (`evaluate.py --show-only`, `predict.py --inspect-oov`).
 - [ ] **Relecture bibliographique :** `[À VÉRIFIER / À COMPLÉTER]` insérer les références académiques exactes du cours (ex. Belayachi & Mazroui, 2026 ; Universal Dependencies `UD_Arabic-PADT` ; `NEMLAR` ; `AlkhalilCorpusLemmas`).

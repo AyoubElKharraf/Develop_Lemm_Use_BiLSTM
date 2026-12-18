@@ -14,16 +14,22 @@ L'objectif est de développer et évaluer un **BiLSTM Filtré** (masquage des lo
 Projet/
 ├── README.md                  # Ce fichier (vue d'ensemble du dépôt)
 ├── COMMANDES_EXECUTION.md     # Guide pas à pas des commandes d'exécution (de A à Z)
+├── dashboard_app.py           # Interface Streamlit unifiée (Baseline vs ExternalMorph CAMeL Tools)
 ├── .gitignore                 # Exclut Dataset/, artefacts générés, checkpoints et caches Python
 │
-├── Lemm_BiLSTM/               # Code source, configuration, tests et suivi du projet
+├── Lemm_BiLSTM/               # Version Baseline (L_mor issu de PADT train + repli clitiques)
 │   ├── README.md              # Documentation technique complète, diagrammes & répartition en binôme
-│   ├── PROGRESS.md            # Suivi d'avancement par checklist & passation (binôme / agents)
-│   ├── config.yaml            # Hyperparamètres, chemins & option morphology (use_external_analyzer)
+│   ├── PROGRESS.md            # Suivi d'avancement & résultats Baseline
+│   ├── config.yaml            # Hyperparamètres, chemins & use_external_analyzer: false
 │   ├── requirements.txt       # Dépendances Python
-│   ├── app.py                 # Interface web Streamlit (Lemmatiseur + Comparaison des 3 jeux de test)
+│   ├── app.py                 # Interface web Streamlit (Baseline)
 │   ├── src/                   # Modules (core, data_pipeline, morphology, models, engine)
 │   └── tests/                 # Tests unitaires (pytest — 14/14)
+│
+├── Lemm_BiLSTM_ExternalMorph/ # Version enrichie avec analyseur morphologique CAMeL Tools (calima-msa-r13)
+│   ├── config.yaml            # use_external_analyzer: true (filtrage strict sur V_l, zéro fuite)
+│   ├── PROGRESS.md            # Résultats comparatifs avec CAMeL Tools
+│   └── ...                    # Même architecture modulaire + morph_cache.json
 │
 ├── docs/                      # Ressources théoriques, notes & chapitres du rapport
 │   ├── Article.md
@@ -53,9 +59,14 @@ flowchart LR
 ## Démarrage rapide
 
 1. **Suivre le guide pas à pas (de A à Z) :** [`COMMANDES_EXECUTION.md`](COMMANDES_EXECUTION.md)
-2. **Consulter la documentation détaillée et le suivi :**
+2. **Lancer le tableau de bord comparatif unifié (Baseline vs CAMeL Tools) :**
+   ```powershell
+   streamlit run dashboard_app.py
+   ```
+3. **Consulter la documentation détaillée et le suivi :**
    - Guide technique & diagrammes : [`Lemm_BiLSTM/README.md`](Lemm_BiLSTM/README.md)
-   - Suivi d'avancement & résultats : [`Lemm_BiLSTM/PROGRESS.md`](Lemm_BiLSTM/PROGRESS.md)
+   - Suivi & résultats Baseline : [`Lemm_BiLSTM/PROGRESS.md`](Lemm_BiLSTM/PROGRESS.md)
+   - Suivi & résultats CAMeL Tools : [`Lemm_BiLSTM_ExternalMorph/PROGRESS.md`](Lemm_BiLSTM_ExternalMorph/PROGRESS.md)
    - Base du rapport Master M2I : [`docs/rapport_md/00_index_et_guide_redaction.md`](docs/rapport_md/00_index_et_guide_redaction.md)
 3. **Note sur `Dataset/` :** le dossier `Dataset/` est volontairement exclu de Git (taille et licences). `UD_Arabic-PADT` peut être téléchargé automatiquement via `python -m src.data_pipeline.download_data` depuis `Lemm_BiLSTM/`.
 

@@ -1,0 +1,62 @@
+{
+  "model": "BiLSTMFiltered",
+  "checkpoint": "C:\\Users\\DELL\\Documents\\Master\\Master_M2I\\SEMESTRE 3\\Module 5 - NLP\\Projet\\Lemm_BiLSTM_ExternalMorph\\checkpoints\\bilstm_filtered.pt",
+  "device": "cpu",
+  "vocab_words_size": 20430,
+  "vocab_lemmas_size": 13551,
+  "morphology": {
+    "use_external_analyzer": true,
+    "analyzer_mode": "camel"
+  },
+  "dataset_a_test": {
+    "split": "test.jsonl",
+    "sentences": 680,
+    "total_tokens": 23262,
+    "correct_tokens": 21605,
+    "accuracy": 92.88,
+    "normalized_accuracy": 94.8,
+    "error_rate": 7.12,
+    "ambiguous_tokens": 9570,
+    "ambiguous_correct": 8832,
+    "ambiguous_accuracy": 92.29,
+    "fallback_tokens": 596,
+    "fallback_rate": 2.56,
+    "elapsed_sec": 3.907,
+    "tokens_per_sec": 5953.97,
+    "words_per_sec": 5953.97
+  },
+  "dataset_b_external_test": {
+    "split": "external_test.jsonl",
+    "sentences": 18387,
+    "total_tokens": 406953,
+    "correct_tokens": 131607,
+    "accuracy": 32.34,
+    "normalized_accuracy": 81.36,
+    "error_rate": 67.66,
+    "ambiguous_tokens": 145507,
+    "ambiguous_correct": 36879,
+    "ambiguous_accuracy": 25.35,
+    "fallback_tokens": 23855,
+    "fallback_rate": 5.86,
+    "elapsed_sec": 140.7381,
+    "tokens_per_sec": 2891.56,
+    "words_per_sec": 2891.56
+  },
+  "dataset_b_alkhalil_test": {
+    "split": "external_test_alkhalil.jsonl",
+    "sentences": 117710,
+    "total_tokens": 900946,
+    "correct_tokens": 374789,
+    "accuracy": 41.6,
+    "normalized_accuracy": 87.68,
+    "error_rate": 58.4,
+    "ambiguous_tokens": 253596,
+    "ambiguous_correct": 100622,
+    "ambiguous_accuracy": 39.68,
+    "fallback_tokens": 52963,
+    "fallback_rate": 5.88,
+    "elapsed_sec": 566.1586,
+    "tokens_per_sec": 1591.33,
+    "words_per_sec": 1591.33
+  }
+}

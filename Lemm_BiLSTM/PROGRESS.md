@@ -89,7 +89,7 @@
   2. Ajouter un encodeur sous-lexical par caractères (`Char-CNN` / `Char-BiLSTM`) pour les mots OOV absents de $V_m$.
   3. Réentraîner le modèle avec le lexique enrichi et des conventions de vocalisation harmonisées entre corpus.
 - **Prochaine action exacte :**
-  - Projet prêt pour la démonstration et la soutenance (Ayoub & Samir).
+  - Projet prêt pour la démonstration et la soutenance (Ayoub & Samir). Une variante expérimentale avec **CAMeL Tools** actif (`Lemm_BiLSTM_ExternalMorph/`) et un tableau de bord unifié (`../dashboard_app.py`) sont également disponibles pour la comparaison Avant / Après.
 - **Règles impératives pour l'agent qui reprend le travail :**
   1. Lire le `README.md` du sous-dossier concerné avant de coder un fichier.
   2. Respecter les contrats de `config.yaml` (`embed_dim=128`, `hidden_dim=128`, `PAD=0`, `UNK=1`).

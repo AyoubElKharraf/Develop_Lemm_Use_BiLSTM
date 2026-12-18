@@ -51,7 +51,20 @@ L'ajout de la résolution sans proclitiques sur $V_m$ et $L_{mor}$ (sans réentr
 
 ---
 
-## 3.5 Lecture Comparative Intra-Corpus vs Hors-Corpus
+## 3.5 Impact de l'Analyseur Morphologique Externe (`CAMeL Tools`)
+
+Une seconde variante (`Lemm_BiLSTM_ExternalMorph/`) a été évaluée avec le même checkpoint `bilstm_filtered.pt` (sans réentraînement ni fuite de données), en activant `use_external_analyzer: true` (`calima-msa-r13` filtré strictement sur $V_l$) :
+
+| Jeu de test | Exactitude Baseline $\to$ + CAMeL | Exact. Normalisée Baseline $\to$ + CAMeL | Fallback OOV Baseline $\to$ + CAMeL |
+| :--- | :---: | :---: | :---: |
+| **UD_Arabic-PADT (`test`)** | `91,48 %` $\to$ **`92,88 %`** | `93,10 %` $\to$ **`94,80 %`** | `4,75 %` $\to$ **`2,56 %`** |
+| **NEMLAR (`external`)** | `29,32 %` $\to$ **`32,34 %`** | `72,16 %` $\to$ **`81,36 %`** | `18,08 %` $\to$ **`5,86 %`** |
+| **AlKhalil (`external`)** | `37,09 %` $\to$ **`41,60 %`** | `75,53 %` $\to$ **`87,68 %`** | `19,98 %` $\to$ **`5,88 %`** |
+| **Diagnostic (`diagnostic_test`)** | `79,41 %` $\to$ **`85,29 %`** | `85,29 %` $\to$ **`94,12 %`** | `11,76 %` $\to$ **`2,94 %`** |
+
+---
+
+## 3.6 Lecture Comparative Intra-Corpus vs Hors-Corpus
 
 1. **Performance intra-domaine (`UD_Arabic-PADT test`) :** le modèle atteint **`91,48 %`** d'exactitude globale et **`93,18 %`** sur les mots ambigus, confirmant que le BiLSTM contextuel exploite efficacement le filtrage morphologique $L_{mor}$ lorsque le domaine et les conventions d'annotation sont alignés.
 2. **Généralisation hors corpus (`AlKhalil` et `NEMLAR`) :** l'écart apparent entre l'exactitude stricte (`37,09 %` et `29,32 %`) et l'exactitude normalisée hors *tashkeel* (**`75,53 %`** sur AlKhalil et **`72,16 %`** sur NEMLAR) constitue un résultat scientifique majeur. Il démontre que dans **plus de 72 à 75 % des cas**, le modèle identifie le bon radical/lemme, et que la majorité des écarts stricts provient de divergences de conventions de vocalisation (présence du *sukun* et de la voyelle finale verbale dans AlKhalil/NEMLAR, absents dans PADT) ainsi que des mots OOV absents de $V_l$ issu de `PADT train`.
