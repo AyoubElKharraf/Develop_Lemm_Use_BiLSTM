@@ -1,0 +1,31 @@
+\chapter{Validation, Limites, Perspectives et Conclusion}
+
+\section{Bilan de Validation Technique}
+
+Avant le gel final du dépôt pour la remise et la soutenance, l'ensemble des composants logiciels a été vérifié par des tests automatisés et des contrôles d'intégrité :
+
+\begin{itemize}
+  \item \textbf{Suite de tests unitaires (\texttt{python -m pytest -v}) :} \textbf{14/14 tests passés} (exécutés avec succès dans l'environnement Python du projet) :
+  \begin{itemize}
+    \item \texttt{tests/test\_data\_and\_mask.py} (\textbf{8/8}) : suppression du \textit{tashkeel} et du \textit{tatweel}, unification des Alifs, filtrage MWT CoNLL-U, garantie zéro fuite dans \texttt{lmor.json}, masque 3D et repli anti-\texttt{NaN}, résolution sans proclitiques, séparation de la ponctuation et enclitiques, ainsi que \texttt{RuntimeMorphResolver} (repli gracieux, filtrage sur $V_l$, cache local).
+    \item \texttt{tests/test\_models.py} (\textbf{6/6}) : dimensions de sortie $(B, T, |V_l|)$ avec et sans \texttt{lengths}, probabilités strictement nulles ($0{,}0$) hors masque, rétropropagation sans \texttt{NaN} ni gradients infinis, compatibilité avec \texttt{predict\_sentence()}, exécution bout-en-bout \texttt{train} $\to$ \texttt{evaluate}, et inspection détaillée (\texttt{predict\_sentence\_detailed}, \texttt{inspect\_split\_errors}).
+  \end{itemize}
+  \item \textbf{Intégrité des artéfacts gelés :} aucune modification ni fuite sur \texttt{checkpoints/bilstm\_filtered.pt}, \texttt{data/processed/train.jsonl}, \texttt{artifacts/\{vocab\_words,vocab\_lemmas,lmor\}.json} ni sur \texttt{reports/eval\_summary.json}.
+  \item \textbf{Démonstration interactive :} CLI (\texttt{evaluate.py --show-only}, \texttt{--inspect-errors}, \texttt{predict.py --inspect-oov}) et application Streamlit (\texttt{app.py}) validées.
+\end{itemize}
+
+\section{Limites Actuelles et Perspectives d'Amélioration}
+
+L'analyse quantitative met en évidence trois limites principales, qui ouvrent directement trois axes d'évolution réalistes :
+
+\begin{enumerate}
+  \item \textbf{Branchement complet de \texttt{CAMeL Tools} ou \texttt{AlKhalil Morpho Sys 2} :} actuellement, le lexique $L_{\mathrm{mor}}$ repose sur les paires observées dans \texttt{PADT train} enrichies par la résolution clitique, laissant $18{,}08~\%$ à $19{,}98~\%$ de fallback OOV sur \texttt{NEMLAR} et \texttt{AlKhalil}. L'installation de \texttt{camel-tools} (base \texttt{calima-msa-r13}) ou l'export d'un cache complet \texttt{AlKhalil Morpho Sys 2} via \texttt{RuntimeMorphResolver} (\texttt{use\_external\_analyzer: true}) permettra d'élargir fortement la couverture morphologique sans aucune fuite de données.
+  \item \textbf{Représentation sous-lexicale par caractères (\texttt{Char-CNN} / \texttt{Char-BiLSTM}) :} dans le modèle actuel, tout mot absent de $V_m$ (même après détachement clitique) est projeté vers le vecteur unique \texttt{<UNK>}, expliquant les prédictions plates en cas de repli OOV. L'ajout d'un encodeur de caractères en entrée permettrait d'exploiter les schèmes et racines consonantiques arabes même sur des mots inconnus.
+  \item \textbf{Harmonisation des conventions de vocalisation et réentraînement :} réentraîner le modèle sur un vocabulaire $V_l$ enrichi avec une convention diacritique unifiée (notation homogène du \textit{sukun} et des voyelles finales) réduira drastiquement l'écart entre exactitude stricte et exactitude normalisée lors du transfert inter-corpus.
+\end{enumerate}
+
+\section{Conclusion Générale}
+
+Ce projet de Master M2I a permis de concevoir, d'implémenter et d'évaluer de manière rigoureuse un \textbf{lemmatiseur arabe contextuel par BiLSTM filtré}, de la préparation des corpus jusqu'au déploiement applicatif. La séparation stricte entre l'apprentissage (\texttt{UD\_Arabic-PADT train}) et l'évaluation externe (\texttt{NEMLAR} et \texttt{AlkhalilCorpusLemmas}), garantie par les tests automatisés de non-fuite, assure la solidité scientifique des mesures rapportées.
+
+Les résultats expérimentaux confirment l'efficacité du \textbf{masquage morphologique avant Softmax} couplé à une sécurité anti-\texttt{NaN} : sur \texttt{UD\_Arabic-PADT}, le système atteint \textbf{91,48~\%} d'exactitude stricte (\textbf{93,10~\%} normalisée et \textbf{93,18~\%} sur les mots ambigus). L'évaluation hors domaine sur plus de $1{,}3$~million de tokens cumulés (\texttt{NEMLAR} et \texttt{AlKhalil}) démontre également l'apport majeur de la résolution sans clitiques ($-13{,}95$ à $-15{,}37$~points de repli OOV) et met en lumière, à travers l'exactitude normalisée (\textbf{72,16~\%} et \textbf{75,53~\%}), l'importance cruciale de l'harmonisation des conventions diacritiques dans le traitement automatique de la langue arabe.

@@ -1,0 +1,68 @@
+\chapter{État de l'Art et Fondements Méthodologiques}
+
+\section{Lemmatisation de l'Arabe : Approches Morphologiques et Neuronales}
+
+La lemmatisation de l'arabe a historiquement évolué des analyseurs morphologiques à base de règles et automates finis vers des approches statistiques puis neuronales contextuelles :
+
+\begin{itemize}
+  \item \textbf{Analyseurs morphologiques hors contexte :} des systèmes tels qu'\textbf{AlKhalil Morpho Sys 2} (Boudchiche et al., 2017) ou les bases lexicales de \textbf{CAMeL Tools} (Obeid et al., 2020) analysent chaque mot isolément et énumèrent l'ensemble de ses lemmes vocalisés possibles. Sur un corpus non vocalisé de 72 millions de mots cité dans le cours, AlKhalil Morpho Sys 2 atteint une couverture de \textbf{99,31~\%} avec en moyenne \textbf{4,71 lemmes candidats} par mot. Toutefois, pris isolément, un analyseur hors contexte ne permet pas de trancher entre plusieurs lemmes plausibles au sein d'une phrase.
+  \item \textbf{Modèles statistiques et hybrides :} des outils comme \textit{AlKhalil Lemmatizer} (modèles de Markov cachés HMM + décodage de Viterbi, 85,51~\% sur \texttt{NEMLAR} à 2\,637 mots/s dans le benchmark du cours), \textit{MADAMIRA} (85,80~\% à 786 mots/s) et \textit{CAMeL Tools} (85,20~\% à 235 mots/s) combinent analyse morphologique et désambiguïsation contextuelle locale.
+  \item \textbf{Réseaux récurrents bidirectionnels (BiLSTM) :} les réseaux LSTM bidirectionnels (Hochreiter \& Schmidhuber, 1997) modélisent les dépendances syntaxiques à longue distance de gauche à droite et de droite à gauche. Néanmoins, dans un \textbf{BiLSTM de base} (sans filtre), le classifieur final prédit sur tout l'espace $V_l$ ($41\,864$ lemmes dans la configuration de référence du cours). La publication de référence du cours (Belayachi \& Mazroui, février 2026) montre que l'ajout d'une couche de filtrage morphologique réduit le taux d'erreur sur \texttt{NEMLAR} de \textbf{19,24~\%} (80,76~\% d'exactitude) à \textbf{10,94~\%} (\textbf{89,06~\%} d'exactitude), soit un gain de \textbf{8,30 points}.
+\end{itemize}
+
+\section{Contraintes de Vocalisation (\textit{Tashkeel}) et Ambiguïté Morphologique}
+
+L'absence des voyelles courtes dans les textes arabes standard accroît fortement la polysémie graphique : selon l'étude sur 82 millions de mots citée dans le support de cours (\texttt{docs/Article.md}), l'absence de vocalisation explique à elle seule \textbf{22,48~\%} des cas d'ambiguïté lexicale (contre 72,63~\% de mots non ambigus et 4,89~\% pour d'autres causes).
+
+Cette contrainte a deux conséquences méthodologiques majeures pour l'apprentissage supervisé :
+\begin{enumerate}
+  \item \textbf{Asymétrie entrée / sortie :} les formes d'entrée doivent être uniformément dé-diacritisées et normalisées (unification des variantes d'Alif \textarabic{أ، إ، آ، ٱ} vers \textarabic{ا}, suppression du \textit{tashkeel} et du \textit{tatweel}), alors que les lemmes cibles dans $V_l$ doivent conserver leur vocalisation exacte afin de distinguer des lemmes graphiquement homographes (ex. \textarabic{ذَهَبَ} vs \textarabic{ذِهَاب}).
+  \item \textbf{Sensibilité aux conventions d'annotation inter-corpus :} deux corpus arabes légitimes peuvent adopter des conventions orthographiques distinctes pour les lemmes vocalisés --- notamment l'omission ou l'écriture explicite du \textit{sukun} médian et de la voyelle finale des verbes à l'accompli (ex. \textarabic{أَظْهَرَ} vs \textarabic{أَظهَر}, \textarabic{حَوْل} vs \textarabic{حَولَ}). Mesurer uniquement une exactitude stricte sur chaînes vocalisées pénalise alors lourdement un modèle évalué hors de son corpus d'entraînement, d'où la nécessité d'adjoindre une \textbf{exactitude normalisée hors \textit{tashkeel}}.
+\end{enumerate}
+
+\section{Formalisation Mathématique du BiLSTM Filtré}
+
+Soit une phrase d'entrée normalisée $(w_1, w_2, \dots, w_T)$ encodée en indices d'entiers $(x_1, \dots, x_T) \in \{0, \dots, |V_m|-1\}^T$. Après projection par la couche d'embedding en vecteurs denses $e_t \in \mathbb{R}^{128}$, deux cellules LSTM parcourent la séquence en sens opposés. Dans chaque direction ($\mathrm{dir} \in \{\rightarrow, \leftarrow\}$), la cellule met à jour son état mémoire $C_t$ et son état caché $h_t^{\mathrm{dir}} \in \mathbb{R}^{128}$ via trois portes multiplicatives :
+\begin{align}
+f_t &= \sigma\bigl(W_{hf} h_{t-1}^{\mathrm{dir}} + W_{xf} e_t + b_f\bigr), &
+i_t &= \sigma\bigl(W_{hi} h_{t-1}^{\mathrm{dir}} + W_{xi} e_t + b_i\bigr), \\
+C_t &= f_t \odot C_{t-1} + i_t \odot \tanh\bigl(W_{hc} h_{t-1}^{\mathrm{dir}} + W_{xc} e_t + b_c\bigr), &
+o_t &= \sigma\bigl(W_{ho} h_{t-1}^{\mathrm{dir}} + W_{xo} e_t + b_o\bigr), \\
+h_t^{\mathrm{dir}} &= o_t \odot \tanh(C_t).
+\end{align}
+
+La représentation contextuelle au pas $t$ résulte de la concaténation des deux états cachés :
+\[
+H_t = \bigl[\,\overrightarrow{h}_t \,;\, \overleftarrow{h}_t\,\bigr] \in \mathbb{R}^{256}.
+\]
+Après application d'un dropout ($p = 0{,}3$), une couche linéaire projette $H_t$ sur tout le vocabulaire des lemmes $V_l$ pour obtenir le vecteur des scores bruts (logits) :
+\[
+s_t = W_{hy}\,\mathrm{Dropout}(H_t) + b_{hy} \in \mathbb{R}^{|V_l|}.
+\]
+
+Le lexique morphologique hors contexte $L_{\mathrm{mor}}$ associe au mot normalisé $w_t$ un ensemble de lemmes candidats $L(w_t) \subseteq V_l$, traduit en un vecteur masque booléen $M_t \in \{0, 1\}^{|V_l|}$ défini par $M_{t,j} = 1$ si $l_j \in L(w_t)$ et $0$ sinon. Le \textbf{filtrage sur logits} transforme $s_{t,j}$ en $s'_{t,j}$ avant la couche Softmax :
+\[
+s'_{t,j} =
+\begin{cases}
+s_{t,j} & \text{si } M_{t,j} = 1,\\
+-\lambda & \text{si } M_{t,j} = 0,
+\end{cases}
+\qquad \text{avec } \lambda = 10^9 \text{ en précision \texttt{float32}.}
+\]
+La distribution de probabilités filtrée s'écrit alors :
+\[
+\hat{y}_{t,j} = \frac{\exp(s'_{t,j})}{\sum_{k=1}^{|V_l|} \exp(s'_{t,k})}.
+\]
+En précision \texttt{float32}, $\exp(-10^9) = 0{,}0$ exactement : tout lemme morphologiquement exclu reçoit une probabilité strictement nulle, tandis que la masse probabiliste est renormalisée sur les seuls lemmes candidats $L(w_t)$. Le lemme prédit est $\hat{l}_t = \arg\max_j \hat{y}_{t,j}$.
+
+\paragraph{Pourquoi masquer les logits avant Softmax plutôt qu'après ?}
+À l'inférence, renormaliser $M_{t,j} p_{t,j} / \sum_k M_{t,k} p_{t,k}$ après Softmax est algébriquement équivalent. En revanche, durant l'apprentissage avec \texttt{nn.CrossEntropyLoss}, masquer les logits avant le \texttt{LogSoftmax} interne annule le gradient $\partial \mathcal{L} / \partial s_{t,j}$ pour tout lemme impossible et concentre la rétropropagation sur la discrimination entre candidats morphologiquement plausibles. De plus, l'utilisation d'une grande constante négative finie ($-10^9$) plutôt que $-\infty$ garantit la finitude des gradients même si une occurrence de validation comporte une cible hors masque (ex. \texttt{<UNK>}).
+
+\section{Principe de Zéro Fuite de Données}
+
+Afin d'assurer une évaluation scientifiquement rigoureuse, le pipeline applique la règle impérative de \textbf{zéro fuite de données} (\textit{zero data leakage}) :
+\begin{itemize}
+  \item Les vocabulaires $V_m$ (\texttt{vocab\_words.json}), $V_l$ (\texttt{vocab\_lemmas.json}) et le lexique $L_{\mathrm{mor}}$ (\texttt{lmor.json}) sont construits \textbf{exclusivement} à partir de la partition d'entraînement \texttt{train.jsonl} de \texttt{UD\_Arabic-PADT}.
+  \item Aucun mot ni lemme issu de \texttt{dev.jsonl}, \texttt{test.jsonl}, \texttt{NEMLAR}, \texttt{AlkhalilCorpusLemmas} ou \texttt{diagnostic\_test.jsonl} n'est jamais ajouté aux artefacts figés.
+  \item Même lors de l'activation optionnelle d'un analyseur externe à l'exécution (\texttt{RuntimeMorphResolver}), les lemmes candidats proposés pour les mots OOV sont filtrés sur le vocabulaire figé $V_l$ afin de préserver la compatibilité du modèle sans fuite de cibles externes.
+\end{itemize}

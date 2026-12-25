@@ -1,0 +1,75 @@
+\chapter{Contraintes Rencontrées, Choix Techniques et Analyse des Erreurs}
+
+\section{Synthèse des Contraintes et Arbitrages Techniques}
+
+Tout au long du développement et de l'expérimentation, plusieurs contraintes linguistiques, numériques et environnementales ont guidé nos choix d'architecture, en écartant les solutions fragiles ou méthodologiquement biaisées :
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{3.0cm}|}
+\hline
+\rowcolor{PrimaryBlue}
+\textbf{\color{white} Contrainte identifiée} & \textbf{\color{white} Solution implémentée} & \textbf{\color{white} Justification technique} & \textbf{\color{white} Option écartée} \\
+\hline
+\textbf{Zéro fuite de données} & Construction de $V_m$, $V_l$ et $L_{\mathrm{mor}}$ uniquement sur \texttt{PADT train} ; \texttt{Runtime\-Morph\-Resolver} filtré sur $V_l$. & Préserve la validité scientifique de l'évaluation sur \texttt{test}, \texttt{NEMLAR} et \texttt{AlKhalil}. & Enrichir \texttt{lmor.json} avec les mots/lemmes de test. \\
+\hline
+\rowcolor{RowAlt}
+\textbf{Risque de $0/0 = \mathrm{NaN}$} & Double repli neutre (\texttt{mask = True}) dans \texttt{dataset.py} et \texttt{ensure\_\-safe\_\-mask()}, masquage à \texttt{-1e9}. & Évite toute divergence \texttt{NaN}/\texttt{inf} dans Softmax et \texttt{CrossEntropyLoss}. & Masque tout-\texttt{False} ou \texttt{-inf} brut sur cible hors masque. \\
+\hline
+\textbf{Clitiques attachés hors PADT} & \texttt{generate\_\-clitic\_\-candidates} sur proclitiques et enclitiques sans altérer les artéfacts. & Réduit le fallback OOV de $\sim 14$ à $15$~pts sans réentraînement ni fuite. & Réentraîner avec un segmenteur externe lourd. \\
+\hline
+\rowcolor{RowAlt}
+\textbf{Vocalisations divergentes} & Ajout de \texttt{normalized\_\-accuracy} (hors \textit{tashkeel}) dans \texttt{evaluate.py} et \texttt{app.py}. & Distingue objectivement l'erreur lexicale de l'écart purement diacritique. & Modifier les lemmes cibles des corpus B. \\
+\hline
+\textbf{Absence de \texttt{camel\_tools} \& DLL \texttt{pyarrow}} & \texttt{Runtime\-Morph\-Resolver} à repli gracieux ; usage de \texttt{fastparquet} sous Windows si nécessaire. & Garantit l'exécution portable sur CPU Windows sans blocage au démarrage. & Rendre \texttt{camel-tools} obligatoire. \\
+\hline
+\rowcolor{RowAlt}
+\textbf{Ponctuation collée en démo} & \texttt{tokenize\_\-for\_\-inference()} dans \texttt{arabic\_utils.py} pour \texttt{predict.py} et \texttt{app.py}. & Évite qu'un point ou une virgule collée envoie un mot connu en \texttt{OOV}. & Altérer le prétraitement CoNLL-U de \texttt{train.jsonl}. \\
+\hline
+\textbf{Volume $>1{,}3$M tokens \& gel} & Modes \texttt{--show-only} et \texttt{--inspect-errors} borné ; gel du checkpoint et des artéfacts. & Permet des démonstrations rapides en soutenance tout en figeant les résultats. & Recalculer 1,3M tokens en direct dans Streamlit. \\
+\hline
+\end{tabularx}
+\caption{Synthèse des contraintes rencontrées, des décisions retenues et des alternatives écartées.}
+\label{tab:constraints}
+\end{table}
+
+\section{Typologie et Analyse Détaillée des Erreurs}
+
+L'instrumentation d'inspection (\texttt{predict.py --inspect-oov}, \texttt{evaluate.py --inspect-errors} et l'onglet \textit{Comparaison} de \texttt{app.py}) permet de classer les erreurs observées en trois catégories bien distinctes.
+
+\subsection{Catégorie 1 : Écarts de Vocalisation (\textit{Tashkeel})}
+Cette catégorie représente la majorité des erreurs strictes sur \texttt{NEMLAR} et \texttt{AlKhalil}. Le modèle identifie le bon lemme lexical avec une forte confiance dans $L_{\mathrm{mor}}$, mais diffère de la référence uniquement par le \textit{sukun} ou une voyelle finale :
+\begin{itemize}
+  \item \textarabic{وتدور} : attendu \textarabic{دَارَ} vs prédit \textarabic{دَار} (confiance \texttt{1.0000}, statut \texttt{L\_mor (1)}) ;
+  \item \textarabic{حول} : attendu \textarabic{حَوْل} vs prédit \textarabic{حَولَ} (confiance \texttt{0.9718}, statut \texttt{L\_mor (2)}) ;
+  \item \textarabic{فالاب} : attendu \textarabic{أَبّ} vs prédit \textarabic{أَب} (confiance \texttt{0.6715}, statut \texttt{L\_mor (2)}).
+\end{itemize}
+
+\subsection{Catégorie 2 : Cas \texttt{OOV (repli)} hors $V_m$ et $L_{\mathrm{mor}}$}
+Lorsqu'un mot n'apparaît pas dans $L_{\mathrm{mor}}$ même après détachement des clitiques, le modèle reçoit l'indice \texttt{<UNK>} en entrée et bascule son masque vers tout $V_l$ ($13\,551$ classes). Privé de contrainte morphologique, le Softmax produit une distribution très plate (probabilités maximales de l'ordre de $0{,}0002$ à $0{,}0008$), favorisant des lemmes fréquents du corpus d'entraînement :
+\begin{itemize}
+  \item Sur \texttt{diagnostic\_test.jsonl} : \textarabic{يطور} $\to$ \textarabic{مَصدَر} (\texttt{0.0003}), \textarabic{البرمجيات} $\to$ \textarabic{أَنَّ} (\texttt{0.0003}), \textarabic{السائح} $\to$ \textarabic{أَعلَن} (\texttt{0.0003}).
+  \item Sur \texttt{NEMLAR} : \textarabic{العشب} $\to$ \textarabic{أَعلَن} (\texttt{0.0006}) ou \textarabic{دِمَشق} (\texttt{0.0007}), \textarabic{الرطب} $\to$ \textarabic{دِمَشق} (\texttt{0.0008}).
+\end{itemize}
+
+\subsection{Catégorie 3 : Erreurs \texttt{L\_mor / Contexte} et Bruit d'Annotation}
+Plus rares sur \texttt{UD\_Arabic-PADT} ($< 7~\%$ d'erreur sur les mots ambigus, soit $93{,}18~\%$ d'exactitude), ces erreurs surviennent lorsque le BiLSTM sélectionne un candidat plausible mais incorrect dans $L_{\mathrm{mor}}$, ou lorsque le corpus source comporte un lemme non vocalisé (bruit d'annotation), par exemple \textarabic{الاستاذ} annoté tel quel sans diacritiques dans \texttt{PADT train} (confiance \texttt{0.6825}) au lieu de \textarabic{أُستَاذ}.
+
+\begin{figure}[htbp]
+\centering
+\fbox{
+\begin{minipage}{0.94\textwidth}
+\vspace{0.35cm}
+\centering
+\textbf{[Capture à insérer : Sorties CLI \texttt{--inspect-errors} et \texttt{--inspect-oov}]}\\
+\vspace{0.2cm}
+\small \texttt{python -m src.engine.evaluate --inspect-errors external\_test.jsonl --limit-errors 15}\\
+\texttt{python -m src.engine.predict --text "..." --inspect-oov}
+\vspace{0.35cm}
+\end{minipage}
+}
+\caption{Emplacement réservé pour les sorties d'inspection détaillée des erreurs et des cas OOV.}
+\label{fig:cli_inspect}
+\end{figure}

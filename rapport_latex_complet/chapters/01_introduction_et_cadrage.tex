@@ -1,0 +1,61 @@
+\chapter{Introduction et Cadrage du Projet}
+
+\section{Contexte du Traitement Automatique du Langage Arabe}
+
+En arabe standard moderne (MSA), la quasi-totalité des textes numériques --- articles de presse, documents administratifs, contenus web et littérature contemporaine --- est rédigée sans les signes diacritiques courts (\textit{tashkeel} : \textit{fatha}, \textit{damma}, \textit{kasra}, \textit{sukun}, \textit{shadda}, \textit{tanwin}). Or, la langue arabe est morphologiquement riche, dérivationnelle et agglutinante, ce qui confère à la tâche de lemmatisation une complexité particulière :
+
+\begin{itemize}
+  \item \textbf{Ambiguïté morphologique et lexicale :} une même forme graphique non vocalisée peut correspondre à plusieurs lemmes vocalisés et à différentes catégories grammaticales selon son contexte syntaxique. À titre d'exemple, la forme \textarabic{ذهب} peut renvoyer au verbe \textarabic{ذَهَبَ} («~partir~») ou au nom \textarabic{ذَهَب} («~or~») voire \textarabic{ذِهَاب} («~départ~»). De même, une forme comme \textarabic{كتب} peut être interprétée comme le verbe \textarabic{كَتَبَ} («~écrire~») ou le pluriel brisé \textarabic{كُتُب} issu du lemme \textarabic{كِتَاب} («~livre~»).
+  \item \textbf{Agglutination des clitiques :} les proclitiques (conjonctions et prépositions \textarabic{و} «~et~», \textarabic{ف} «~alors~», \textarabic{ب} «~avec/dans~», \textarabic{ل} «~pour~», \textarabic{ك} «~comme~», \textarabic{س} marqueur du futur, et l'article défini \textarabic{ال}) ainsi que les enclitiques pronominaux (\textarabic{ه} «~son/le~», \textarabic{ها}, \textarabic{هم}, \textarabic{هن}, \textarabic{ك}, \textarabic{كم}, \textarabic{نا}) s'attachent directement au mot de base, multipliant exponentiellement les formes de surface observables (ex. \textarabic{فالمهندس}, \textarabic{وكتابه}, \textarabic{بالعراق}).
+\end{itemize}
+
+Face à cette combinatoire, un modèle purement séquentiel (tel qu'un BiLSTM standard) projetant ses scores bruts sur l'intégralité du vocabulaire des lemmes $V_l$ risque de disperser sa masse probabiliste sur des lemmes morphologiquement incompatibles avec le mot observé.
+
+\section{Problématique et Objectifs du Projet}
+
+L'objectif de ce mini-projet, réalisé dans le cadre du module \textit{Application de l'apprentissage profond au TALN} (Master M2I, Faculté des Sciences d'Oujda), est de concevoir, implémenter et évaluer de bout en bout un \textbf{lemmatiseur arabe contextuel par BiLSTM filtré} (\texttt{BiLSTMFiltered}). Le système repose sur l'alliance de deux composantes complémentaires :
+
+\begin{enumerate}
+  \item \textbf{Un encodeur neuronal bidirectionnel (\texttt{BiLSTM})} qui capture simultanément le contexte gauche et le contexte droit de chaque mot $w_t$ dans sa phrase afin de lever l'ambiguïté sémantique et syntaxique.
+  \item \textbf{Une couche de filtrage morphologique déterministe} fondée sur un lexique hors contexte $L_{\mathrm{mor}}$ : avant la normalisation Softmax, un masque binaire restreint l'espace de prédiction aux seuls lemmes candidats compatibles avec $w_t$.
+\end{enumerate}
+
+Conformément au cahier des charges retenu pour le projet :
+\begin{itemize}
+  \item \textbf{Focus exclusif sur \texttt{BiLSTMFiltered} :} l'effort d'ingénierie est concentré sur l'architecture filtrée, sa stabilité numérique (repli neutre anti-\texttt{NaN}) et son instrumentation expérimentale complète.
+  \item \textbf{Protocole multi-corpus sans fuite de données :}
+  \begin{itemize}
+    \item \textbf{Dataset A (\texttt{UD\_Arabic-PADT}) :} utilisé pour construire les vocabulaires ($V_m$, $V_l$) et le lexique $L_{\mathrm{mor}}$ exclusivement depuis la partition \texttt{train}, entraîner le modèle (\texttt{train}), sélectionner le meilleur checkpoint (\texttt{dev}) et mesurer les performances intra-domaine (\texttt{test}).
+    \item \textbf{Datasets B (\texttt{NEMLAR} et \texttt{AlkhalilCorpusLemmas}) :} utilisés exclusivement comme jeux de test externes indépendants afin d'évaluer la capacité de généralisation hors domaine sans aucun réentraînement ni fuite vers $L_{\mathrm{mor}}$.
+  \end{itemize}
+\end{itemize}
+
+\section{Périmètre Technique et Répartition du Travail en Binôme}
+
+L'architecture logicielle a été organisée de manière modulaire dans le répertoire \texttt{Lemm\_BiLSTM/} et pilotée par le journal de passation \texttt{PROGRESS.md}. Le cycle de développement a été réparti en deux volets complémentaires entre les deux membres du binôme :
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.1cm}|>{\raggedright\arraybackslash}p{4.6cm}|>{\raggedright\arraybackslash}X|}
+\hline
+\rowcolor{PrimaryBlue}
+\textbf{\color{white} Responsable} & \textbf{\color{white} Modules / Fichiers} & \textbf{\color{white} Contributions vérifiées dans le dépôt} \\
+\hline
+\textbf{Ayoub El Kharraf} \newline \textit{(Lot 1, Dataset \& Extension)} &
+\texttt{config.yaml}, \texttt{src/core/}, \texttt{src/data\_pipeline/}, \texttt{src/morphology/}, \texttt{predict.py}, \texttt{evaluate.py} (ext.), \texttt{app.py} (ext.), \texttt{tests/test\_data\_and\_mask.py} &
+Chargement validé de \texttt{config.yaml}, reproductibilité (\texttt{seed=42}), normalisation arabe, séparation de ponctuation (\texttt{tokenize\_\-for\_\-inference}), génération de candidats sans clitiques (\texttt{generate\_\-clitic\_\-candidates}), parsing CoNLL-U sans MWT, conversion XML (\texttt{NEMLAR}) et Parquet (\texttt{AlKhalil}), construction sans fuite de $V_m$, $V_l$, $L_{\mathrm{mor}}$, \texttt{Runtime\-Morph\-Resolver}, \texttt{LemmaDataset} + masque 3D anti-\texttt{NaN}, CLI \texttt{--inspect-oov}, métrique \texttt{normalized\_\-accuracy}, \texttt{--show-only}, \texttt{--inspect-errors}, onglet comparatif Streamlit, et suite \texttt{test\_\-data\_\-and\_\-mask.py} (8/8). \\
+\hline
+\textbf{Samir Ouhmmou} \newline \textit{(Lot 2 : Modèles, Train, Eval \& Base UI)} &
+\texttt{src/models/\_\_init\_\_.py}, \texttt{src/models/bilstm\_filtered.py}, \texttt{src/engine/train.py}, \texttt{src/engine/evaluate.py}, \texttt{tests/test\_models.py}, \texttt{app.py} (base) &
+Implémentation de \texttt{BiLSTMFiltered} (\texttt{Embedding(128)}, \texttt{BiLSTM} 256 avec \texttt{pack\_\-padded\_\-sequence}, \texttt{Dropout(0.3)}, \texttt{Linear}), \texttt{ensure\_\-safe\_\-mask} et masquage \texttt{-1e9} ; boucle d'entraînement (\texttt{Adam}, \texttt{CrossEntropyLoss(ignore\_index=0)}, \texttt{grad\_clip=1.0}, sauvegarde de \texttt{bilstm\_filtered.pt}) ; socle d'évaluation multi-corpus (\texttt{eval\_summary.json}) ; base de l'interface web Streamlit (\texttt{app.py}) ; tests unitaires \texttt{test\_models.py} (5/5 initiaux, étendus à 6/6). \\
+\hline
+\end{tabularx}
+\caption{Répartition des responsabilités et des livrables entre les membres du binôme.}
+\label{tab:binome}
+\end{table}
+
+\begin{tcolorbox}[colback=SoftOrange, colframe=AccentOrange, title=\textbf{Point à vérifier avec le binôme}]
+\texttt{[À COMPLÉTER / À VÉRIFIER]} Préciser le cas échéant les spécifications matérielles exactes de la machine utilisée par Samir Ouhmmou lors de l'entraînement initial de \texttt{bilstm\_filtered.pt} (processeur, RAM, durée totale des époques) ainsi que d'éventuelles notes de conception sur la maquette initiale de \texttt{app.py}.
+\end{tcolorbox}

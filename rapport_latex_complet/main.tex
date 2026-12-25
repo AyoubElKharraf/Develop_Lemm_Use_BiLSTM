@@ -1,0 +1,137 @@
+\documentclass[10pt,a4paper]{report}
+
+% --- Mise en page & couleurs (AVANT polyglossia/bidi) ---
+\usepackage[top=1.85cm, bottom=1.85cm, left=1.8cm, right=1.8cm, headheight=13pt]{geometry}
+\usepackage[table]{xcolor}
+\definecolor{PrimaryBlue}{HTML}{1F4E79}
+\definecolor{DarkNavy}{HTML}{0F2C4C}
+\definecolor{LightBlue}{HTML}{EEF4FB}
+\definecolor{AccentGreen}{HTML}{1B5E20}
+\definecolor{SoftGreen}{HTML}{E8F5E9}
+\definecolor{AccentRed}{HTML}{B71C1C}
+\definecolor{SoftRed}{HTML}{FDECEA}
+\definecolor{AccentOrange}{HTML}{B26A00}
+\definecolor{SoftOrange}{HTML}{FFF8E1}
+\definecolor{SlateGray}{HTML}{475569}
+\definecolor{CodeBg}{HTML}{F8FAFC}
+\definecolor{RowAlt}{HTML}{F4F7FB}
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, fit, calc}
+
+\usepackage{listings}
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{PrimaryBlue}\bfseries,
+  commentstyle=\color{SlateGray}\itshape,
+  stringstyle=\color{AccentGreen},
+  backgroundcolor=\color{CodeBg},
+  frame=single,
+  rulecolor=\color{SlateGray!35},
+  breaklines=true,
+  showstringspaces=false,
+  tabsize=4,
+  aboveskip=6pt,
+  belowskip=6pt,
+  xleftmargin=4pt,
+  xrightmargin=4pt
+}
+
+\usepackage[most]{tcolorbox}
+\tcbset{
+  colback=LightBlue,
+  colframe=PrimaryBlue,
+  boxrule=0.8pt,
+  arc=3pt,
+  left=8pt,
+  right=8pt,
+  top=6pt,
+  bottom=6pt
+}
+
+\usepackage[
+  colorlinks=true,
+  linkcolor=DarkNavy,
+  urlcolor=PrimaryBlue,
+  citecolor=PrimaryBlue,
+  pdftitle={Lemmatisation Arabe Contextuelle par BiLSTM Filtré},
+  pdfauthor={Samir Ouhmmou, Ayoub El Kharraf}
+]{hyperref}
+
+% --- Polices & langues (XeTeX / Tectonic) ---
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setmainlanguage{french}
+\setotherlanguage{arabic}
+\newfontfamily\arabicfont[Script=Arabic,Scale=1.05]{Arial}
+\newfontfamily\arabicfontsf[Script=Arabic,Scale=1.05]{Arial}
+\newfontfamily\arabicfonttt[Script=Arabic,Scale=1.05]{Arial}
+
+% --- En-têtes, pieds de page & titres ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{SlateGray} Module TALN --- Lemmatiseur Arabe par BiLSTM Filtré}
+\fancyhead[R]{\small\color{SlateGray} Master M2I | FSO Oujda}
+\fancyfoot[L]{\small\color{SlateGray} Samir Ouhmmou \& Ayoub El Kharraf}
+\fancyfoot[R]{\small\color{SlateGray} Page \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyfoot[L]{\small\color{SlateGray} Samir Ouhmmou \& Ayoub El Kharraf}
+  \fancyfoot[R]{\small\color{SlateGray} Page \thepage}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0.4pt}
+}
+
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\color{DarkNavy}}
+  {\normalsize\color{PrimaryBlue}\chaptername~\thechapter}
+  {2pt}
+  {\Large}
+\titlespacing*{\chapter}{0pt}{-24pt}{8pt}
+
+\titleformat{\section}
+  {\normalfont\large\bfseries\color{PrimaryBlue}}
+  {\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{8pt}{3pt}
+
+\titleformat{\subsection}
+  {\normalfont\normalsize\bfseries\color{DarkNavy}}
+  {\thesubsection}{0.6em}{}
+\titlespacing*{\subsection}{0pt}{6pt}{2pt}
+
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2.5em}
+\setcounter{tocdepth}{1}
+\setlist[itemize]{topsep=3pt, itemsep=2pt, leftmargin=1.4em}
+\setlist[enumerate]{topsep=3pt, itemsep=2pt, leftmargin=1.4em}
+\captionsetup{font=small, labelfont=bf, skip=4pt}
+
+\begin{document}
+
+\input{chapters/00_page_de_garde}
+\input{chapters/01_introduction_et_cadrage}
+\input{chapters/02_etat_art_et_methodologie}
+\input{chapters/03_architecture_et_ingenierie}
+\input{chapters/04_protocoles_et_resultats}
+\input{chapters/05_contraintes_decisions_erreurs}
+\input{chapters/06_validation_perspectives_conclusion}
+\input{chapters/07_bibliographie}
+
+\end{document}

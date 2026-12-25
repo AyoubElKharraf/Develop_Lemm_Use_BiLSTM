@@ -1,0 +1,77 @@
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{center}
+
+{\large\bfseries\color{PrimaryBlue} UNIVERSITÉ MOHAMMED PREMIER --- OUJDA}\\[3pt]
+{\large\bfseries\color{DarkNavy} Faculté des Sciences d'Oujda}\\[2pt]
+{\normalsize\color{SlateGray} Master Ingénierie Informatique (M2I)}
+
+\vspace{1.2cm}
+
+\rule{\textwidth}{1.2pt}\\[8pt]
+{\large\bfseries\color{DarkNavy} Module : Traitement Automatique du Langage Naturel (TALN)}\\
+{\normalsize\itshape\color{SlateGray} Application de l'apprentissage profond au Traitement Automatique du Langage Naturel}\\[4pt]
+\rule{\textwidth}{1.2pt}
+
+\vspace{1.6cm}
+
+\begin{tcolorbox}[
+  colback=LightBlue,
+  colframe=PrimaryBlue,
+  boxrule=1.5pt,
+  arc=5pt,
+  top=18pt,
+  bottom=18pt,
+  left=14pt,
+  right=14pt
+]
+\begin{center}
+{\LARGE\bfseries\color{DarkNavy} Lemmatisation Arabe Contextuelle par BiLSTM\\
+avec Couche de Filtrage Morphologique}\\[10pt]
+{\normalsize\itshape\color{SlateGray} Architecture PyTorch \texttt{BiLSTMFiltered}, Masquage Déterministe par Lexique $L_{\mathrm{mor}}$,\\
+Résolution des Clitiques et Évaluation Multi-Corpus (\texttt{UD\_Arabic-PADT}, \texttt{NEMLAR}, \texttt{AlKhalil})}
+\end{center}
+\end{tcolorbox}
+
+\vspace{1.6cm}
+
+\renewcommand{\arraystretch}{1.45}
+\begin{tabularx}{0.92\textwidth}{|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|}
+\hline
+\rowcolor{LightBlue}
+\textbf{\color{DarkNavy} Préparé par (Binôme 6)} & \textbf{\color{DarkNavy} Encadrant pédagogique} \\
+\hline
+\textbf{Samir Ouhmmou} & \textbf{Pr. Azzeddine Mazroui} \\
+\textbf{Ayoub El Kharraf} & \textit{Faculté des Sciences d'Oujda (UMP)} \\
+\hline
+\end{tabularx}
+
+\vfill
+
+{\normalsize\bfseries\color{DarkNavy} Année Universitaire 2026--2027}\\
+{\small\color{SlateGray} Décembre 2026}
+
+\end{center}
+\end{titlepage}
+
+% --- Résumé & Abstract ---
+\thispagestyle{plain}
+\chapter*{Résumé et Abstract}
+\addcontentsline{toc}{chapter}{Résumé et Abstract}
+
+\begin{tcolorbox}[title=\textbf{Résumé (Français)}, colback=CodeBg, colframe=PrimaryBlue]
+La lemmatisation de l'arabe standard moderne non vocalisé constitue un problème central en Traitement Automatique du Langage Naturel (TALN) en raison de la forte ambiguïté morphologique et de la nature agglutinante de la langue. Dans ce projet de Master M2I, nous concevons, implémentons et évaluons un lemmatiseur neuronal contextuel fondé sur l'architecture \textbf{BiLSTM Filtré} (\texttt{BiLSTMFiltered}). Le réseau associe une couche d'embedding (dimension 128), un encodeur LSTM bidirectionnel ($128 \times 2 = 256$) et une projection linéaire vers le vocabulaire des lemmes vocalisés ($|V_l| = 13\,551$). Avant l'application de la fonction Softmax, un masque booléen issu d'un lexique morphologique hors contexte $L_{\mathrm{mor}}$ force à $-10^9$ les scores bruts des lemmes incompatibles avec le mot courant, garantissant une probabilité strictement nulle hors candidats et intégrant un repli neutre anti-\texttt{NaN} pour les mots hors vocabulaire (OOV) et le padding.
+
+Sous une règle stricte de \textbf{zéro fuite de données}, les vocabulaires ($V_m$, $V_l$) et $L_{\mathrm{mor}}$ ($20\,428$ entrées) sont construits exclusivement sur la partition d'entraînement de \texttt{UD\_Arabic-PADT} ($6\,075$ phrases). Entraîné avec Adam ($\mathrm{lr}=0{,}001$) et \texttt{CrossEntropyLoss}, le modèle atteint sur le jeu interne \texttt{UD\_Arabic-PADT test} une exactitude stricte de \textbf{91,48~\%} (\textbf{93,10~\%} hors \textit{tashkeel} et \textbf{93,18~\%} sur les mots ambigus) après ajout de la résolution sans clitiques. L'évaluation externe sur deux corpus indépendants non vus (\texttt{NEMLAR}, $406\,953$ tokens, et \texttt{AlkhalilCorpusLemmas}, $900\,946$ tokens) met en évidence un gain significatif grâce au détachement des clitiques ($+4{,}35$ à $+5{,}91$~pts d'exactitude stricte, $-13{,}95$ à $-15{,}37$~pts de repli OOV) ainsi qu'une exactitude normalisée hors \textit{tashkeel} de \textbf{72,16~\%} sur \texttt{NEMLAR} et \textbf{75,53~\%} sur \texttt{AlKhalil}. L'ensemble est validé par 14 tests unitaires \texttt{pytest} et déployé via une interface CLI et une application Streamlit.
+\end{tcolorbox}
+
+\vspace{0.4cm}
+
+\begin{tcolorbox}[title=\textbf{Abstract (English)}, colback=CodeBg, colframe=SlateGray]
+Lemmatizing unvocalized Modern Standard Arabic (MSA) is challenging due to pervasive morphological ambiguity and agglutinative clitics. In this M2I Master project, we design, implement, and evaluate a contextual neural lemmatizer based on a \textbf{Filtered BiLSTM} (\texttt{BiLSTMFiltered}). The network combines a 128-dimensional embedding layer, a bidirectional LSTM encoder ($128 \times 2 = 256$), and a linear projection over the vocalized lemma vocabulary ($|V_l| = 13{,}551$). Prior to Softmax, a morphological candidate mask derived from an out-of-context lexicon $L_{\mathrm{mor}}$ fills incompatible lemma logits with $-10^9$, enforcing zero probability outside valid candidates while providing an anti-\texttt{NaN} neutral fallback for out-of-vocabulary (OOV) and padding positions.
+
+Under a strict \textbf{zero data leakage} protocol, vocabularies ($V_m$, $V_l$) and $L_{\mathrm{mor}}$ ($20{,}428$ entries) are built exclusively from the \texttt{UD\_Arabic-PADT} training split ($6{,}075$ sentences). On the in-domain \texttt{UD\_Arabic-PADT} test split, the model achieves \textbf{91.48\%} strict vocalized accuracy (\textbf{93.10\%} diacritic-normalized accuracy and \textbf{93.18\%} on ambiguous words) with clitic-aware resolution. Independent cross-corpus evaluation on \texttt{NEMLAR} ($406{,}953$ tokens) and \texttt{AlkhalilCorpusLemmas} ($900{,}946$ tokens) demonstrates strong OOV reduction ($-13.95$ to $-15.37$ percentage points) and reaches \textbf{72.16\%} and \textbf{75.53\%} normalized accuracy respectively, revealing the central role of diacritization conventions (\textit{sukun} and final vowels) in cross-corpus transfer. The codebase is verified by 14/14 \texttt{pytest} unit tests and exposed through CLI tools and a Streamlit web interface.
+\end{tcolorbox}
+
+\tableofcontents
+\clearpage
